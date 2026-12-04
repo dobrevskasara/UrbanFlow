@@ -1,0 +1,91 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block head %}
+<style>
+  .af { display: flex; min-height: calc(100vh - 56px); background: #f3f7fa; color: #10252d; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  .af * { box-sizing: border-box; }
+  .af-hero { flex: 1.1; position: relative; overflow: hidden; color: #fff; padding: 48px 64px; display: flex; flex-direction: column; justify-content: center;
+    background: radial-gradient(900px 500px at 75% 45%, rgba(29,111,242,.45), transparent 65%), linear-gradient(135deg, #061821 0%, #0b2a3d 55%, #0d3b57 100%); }
+  .af-hero h2 { margin: 0 0 16px; font-size: clamp(34px, 3.6vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; }
+  .af-hero h2 span { color: #6cc3ff; }
+  .af-hero p { margin: 0; max-width: 460px; font-size: 18px; line-height: 1.55; color: #cfe0ea; }
+  .af-map { position: relative; margin-top: 40px; max-width: 520px; }
+  .af-map > svg { width: 100%; height: auto; display: block; }
+  .af-glass { position: absolute; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; font-size: 14px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); }
+  .af-glass small { color: #cfe0ea; font-size: 13px; }
+  .af-pbadge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #1d6ff2; font-weight: 800; }
+
+  .af-side { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 48px; }
+  .af-card { width: 100%; max-width: 440px; background: #fff; border-radius: 24px; padding: 44px 40px; border: 1px solid #e3ebf0;
+    box-shadow: 0 24px 60px rgba(11,42,61,.14), 0 2px 6px rgba(11,42,61,.06); }
+  .af-ico { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+    background: linear-gradient(135deg, #1d6ff2, #3c8dff); box-shadow: 0 8px 20px rgba(29,111,242,.35); }
+  .af-card h1 { margin: 0 0 6px; font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+  .af-sub { margin: 0 0 26px; color: #4b636b; font-size: 15px; line-height: 1.5; }
+  .af-card label { display: block; font-size: 13px; font-weight: 600; color: #3d5560; margin-bottom: 6px; }
+  .af-field { position: relative; margin-bottom: 18px; }
+  .af-field > svg { position: absolute; left: 14px; top: 15px; pointer-events: none; }
+  .af-field input { width: 100%; height: 50px; padding: 0 14px 0 44px; border: 1px solid #c5d2d9; border-radius: 12px; font-size: 16px;
+    font-family: inherit; color: #10252d; background: #f8fbfd; }
+  .af-field input:focus { outline: 3px solid rgba(29,111,242,.35); border-color: #1d6ff2; }
+  .af-field input.has-eye { padding-right: 48px; }
+  .af-eye { position: absolute; right: 4px; top: 3px; width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .af-err { background: #fdecec; color: #a32b1d; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 16px; }
+  .af-ferr { color: #a32b1d; font-size: 13px; margin: -10px 0 14px; }
+  .af-help { color: #4b636b; font-size: 12.5px; line-height: 1.5; margin: -8px 0 16px; }
+  .af-help ul { margin: 0; padding-left: 18px; }
+  .af-btn { width: 100%; height: 54px; border: 0; border-radius: 12px; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, #1d6ff2, #1558c4); box-shadow: 0 10px 24px rgba(29,111,242,.35); margin-top: 6px; }
+  .af-btn:hover { filter: brightness(1.07); }
+  .af-or { display: flex; align-items: center; gap: 14px; margin: 22px 0; color: #5f7580; font-size: 13px; }
+  .af-or::before, .af-or::after { content: ""; flex: 1; height: 1px; background: #e3ebf0; }
+  .af-ghost { display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; border: 1.5px solid #c5d2d9; border-radius: 12px;
+    background: #fff; color: #10252d; font-size: 16px; font-weight: 600; text-decoration: none; }
+  .af-ghost:hover { background: #f3f7fa; color: #10252d; }
+  .af-foot { margin: 24px 0 0; text-align: center; font-size: 15px; color: #4b636b; }
+  .af-foot a { font-weight: 700; color: #1558c4; }
+  @media (max-width: 900px) { .af-hero { display: none; } .af-side { padding: 24px; } .af-card { padding: 32px 24px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="af">
+  <section class="af-hero">
+    <h2>{% block hero_title %}{% endblock %}</h2>
+    <p>{% block hero_text %}{% endblock %}</p>
+    <div class="af-map" aria-hidden="true">
+      <svg viewBox="0 0 500 330">
+        <path d="M45.5 261.4 L57.4 224.0 L71.0 173.0 L54.0 130.5 L67.6 96.5 L122.0 71.0 L173.0 71.0 L215.5 62.5 L266.5 43.8 L317.5 54.0 L368.5 50.6 L385.5 88.0 L436.5 96.5 L462.0 122.0 L445.0 181.5 L467.1 217.2 L394.0 254.6 L309.0 254.6 L266.5 283.5 L207.0 292.0 L156.0 298.8 L135.6 288.6 L108.4 292.0 L79.5 286.9 L62.5 266.5 Z" fill="rgba(108,195,255,.16)" stroke="#9fd6ff" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M212 105 Q150 190 105 255" fill="none" stroke="#e8f4ff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <circle cx="212" cy="105" r="9" fill="#6cc3ff" stroke="#fff" stroke-width="3"/>
+        <circle cx="105" cy="255" r="9" fill="#1d6ff2" stroke="#fff" stroke-width="3"/>
+      </svg>
+      <div class="af-glass" style="left:-8px; top:8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6cc3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8 19h6a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5"/></svg>
+        <span><b>{% trans "Планирање рута" %}</b><br><small>{% trans "Од точка до точка" %}</small></span>
+      </div>
+      <div class="af-glass" style="right:0; bottom:24px;">
+        <span class="af-pbadge">P</span>
+        <span><b>{% trans "Паркинзи" %}</b><br><small>{% trans "Во близина на дестинацијата" %}</small></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="af-side">
+    <div class="af-card">
+      {% block card %}{% endblock %}
+    </div>
+  </section>
+</div>
+
+<script>
+  document.querySelectorAll("[data-toggle-pass]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var i = document.getElementById(b.dataset.togglePass);
+      i.type = i.type === "password" ? "text" : "password";
+    });
+  });
+</script>
+{% endblock %}

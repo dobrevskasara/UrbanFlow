@@ -1,0 +1,379 @@
+{
+  "_comment": "Камери на ЈПДП (roads.org.mk/patna-mreza/video-kameri/). Имињата и насоките се од нивната мапа. Стримовите (slug) се од јавни листи: verified=true е потврдено; guess=true е погодено по шемата на останатите (нема во јавни листи). Координатите се приближни (OpenStreetMap), освен ако не се наведат lat/lon.",
+  "page_url": "https://roads.org.mk/patna-mreza/video-kameri/",
+  "stream_base": "https://streaming1.neotel.net.mk/stream/",
+  "places": [
+    {
+      "name": "Граничен премин Деве Баир",
+      "kind": "border",
+      "queries": [
+        "Deve Bair border crossing, North Macedonia",
+        "Deve Bair, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: ГП Деве Баир",
+          "slug": "deve_bair"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "name": "Граничен премин Табановце",
+      "kind": "border",
+      "queries": [
+        "Tabanovce border crossing, North Macedonia",
+        "Tabanovce, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: ГП Табановце",
+          "slug": "tabanovce"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "name": "Граничен премин Блаце",
+      "kind": "border",
+      "queries": [
+        "Blace border crossing, North Macedonia",
+        "Blace, Kumanovo, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: ГП Блаце",
+          "slug": "blace"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "name": "Граничен премин Ќафасан",
+      "kind": "border",
+      "queries": [
+        "Kafasan border crossing, North Macedonia",
+        "Kafasan, Struga, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: ГП Ќафасан",
+          "slug": "kafasan"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "name": "Граничен премин Меџитлија",
+      "kind": "border",
+      "queries": [
+        "Medzitlija border crossing, North Macedonia",
+        "Medzitlija, Bitola, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: ГП Меџитлија",
+          "slug": "medzitlija"
+        }
+      ],
+      "verified": false,
+      "guess": true
+    },
+    {
+      "name": "Граничен премин Богородица",
+      "kind": "border",
+      "queries": [
+        "Bogorodica border crossing, North Macedonia",
+        "Bogorodica, Gevgelija, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: ГП Богородица",
+          "slug": "bogorodica"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "name": "Граничен премин Дојран",
+      "kind": "border",
+      "queries": [
+        "Dojran border crossing, North Macedonia",
+        "Dojran, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: ГП Дојран",
+          "slug": "dojran"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "name": "Наплатна станица Романовце",
+      "kind": "toll",
+      "queries": [
+        "Romanovce toll station, North Macedonia",
+        "Romanovce, Kumanovo, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Куманово - Миладиновци",
+          "slug": "romanovce_3"
+        },
+        {
+          "label": "Насока 2: Миладиновци - Куманово",
+          "slug": "romanovce_4"
+        }
+      ],
+      "verified": false,
+      "note": "редоследот на насоките (romanovce_3/romanovce_4) е претпоставка: провери го со видеото"
+    },
+    {
+      "name": "Наплатна станица Миладиновци",
+      "kind": "toll",
+      "queries": [
+        "Miladinovci toll station, North Macedonia",
+        "Miladinovci, Ilinden, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Скопје - Миладиновци",
+          "slug": "miladinovci_1"
+        },
+        {
+          "label": "Насока 2: Миладиновци - Скопје",
+          "slug": "miladinovci_2"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "name": "Наплатна станица Петровец",
+      "kind": "toll",
+      "queries": [
+        "Petrovec toll station, North Macedonia",
+        "Petrovec, Skopje, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Петровец - Скопје",
+          "slug": "petrovec_1"
+        },
+        {
+          "label": "Насока 2: Скопје - Петровец",
+          "slug": "petrovec_2"
+        }
+      ],
+      "verified": false,
+      "note": "редоследот на насоките (petrovec_1/petrovec_2) е претпоставка: провери го со видеото"
+    },
+    {
+      "name": "Наплатна станица Глумово",
+      "kind": "toll",
+      "queries": [
+        "Glumovo toll station, North Macedonia",
+        "Glumovo, Skopje, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Скопје - Тетово",
+          "slug": "glumovo_1"
+        },
+        {
+          "label": "Насока 2: Тетово - Скопје",
+          "slug": "glumovo_2"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "name": "Наплатна станица Желино",
+      "kind": "toll",
+      "queries": [
+        "Zelino toll station, North Macedonia",
+        "Zelino, Tetovo, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Скопје - Тетово",
+          "slug": "zelino_1"
+        },
+        {
+          "label": "Насока 2: Тетово - Скопје",
+          "slug": "zelino_2"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "name": "Наплатна станица Тетово",
+      "kind": "toll",
+      "queries": [
+        "Tetovo toll station, North Macedonia",
+        "Tetovo, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Тетово - Гостивар",
+          "slug": "tetovo_1"
+        },
+        {
+          "label": "Насока 2: Гостивар - Тетово",
+          "slug": "tetovo_2"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "name": "Наплатна станица Гостивар",
+      "kind": "toll",
+      "queries": [
+        "Gostivar toll station, North Macedonia",
+        "Gostivar, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Тетово - Гостивар",
+          "slug": "gostivar_1"
+        },
+        {
+          "label": "Насока 2: Гостивар - Тетово",
+          "slug": "gostivar_2"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "name": "Наплатна станица Гевгелија",
+      "kind": "toll",
+      "queries": [
+        "Gevgelija toll station, North Macedonia",
+        "Gevgelija, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Демир Капија - Гевгелија",
+          "slug": "gevgelija_1"
+        },
+        {
+          "label": "Насока 2: Гевгелија - Демир Капија",
+          "slug": "gevgelija_2"
+        }
+      ],
+      "verified": false,
+      "guess": true
+    },
+    {
+      "name": "Наплатна станица Демир Капија",
+      "kind": "toll",
+      "queries": [
+        "Demir Kapija toll station, North Macedonia",
+        "Demir Kapija, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Градско - Демир Капија",
+          "slug": "demir_kapija_1"
+        },
+        {
+          "label": "Насока 2: Демир Капија - Градско",
+          "slug": "demir_kapija_2"
+        }
+      ],
+      "verified": false,
+      "guess": true
+    },
+    {
+      "name": "Наплатна станица Кадрифаково",
+      "kind": "toll",
+      "queries": [
+        "Kadrifakovo toll station, North Macedonia",
+        "Kadrifakovo, Shtip, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Свети Николе - Штип",
+          "slug": "kadrifakovo_1"
+        },
+        {
+          "label": "Насока 2: Штип - Свети Николе",
+          "slug": "kadrifakovo_2"
+        }
+      ],
+      "verified": false,
+      "guess": true
+    },
+    {
+      "name": "Наплатна станица Сопот",
+      "kind": "toll",
+      "queries": [
+        "Sopot toll station, North Macedonia",
+        "Sopot, Veles, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Петровец - Велес",
+          "slug": "sopot"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "name": "Наплатна станица Преод",
+      "kind": "toll",
+      "queries": [
+        "Preod toll station, North Macedonia",
+        "Preod, Sveti Nikole, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Свети Николе - Миладиновци",
+          "slug": "preod_1"
+        },
+        {
+          "label": "Насока 2: Миладиновци - Свети Николе",
+          "slug": "preod_2"
+        }
+      ],
+      "verified": false,
+      "guess": true
+    },
+    {
+      "name": "Наплатна станица Стоби",
+      "kind": "toll",
+      "queries": [
+        "Stobi toll station, North Macedonia",
+        "Stobi, Gradsko, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1",
+          "slug": "gradsko_1"
+        },
+        {
+          "label": "Насока 2",
+          "slug": "gradsko_2"
+        }
+      ],
+      "verified": false,
+      "note": "стримот gradsko_1/gradsko_2 е од старите листи (станицата тогаш се викала Градско), а името „Стоби“ е претпоставка: ако на мапата на ЈПДП е друго, преименувај во админот",
+      "guess": true
+    },
+    {
+      "name": "Наплатна станица Отовица",
+      "kind": "toll",
+      "queries": [
+        "Otovica toll station, North Macedonia",
+        "Otovica, Skopje, North Macedonia"
+      ],
+      "feeds": [
+        {
+          "label": "Насока 1: Велес - Петровец",
+          "slug": "otovica"
+        }
+      ],
+      "verified": false
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{% extends "registration/auth_base.html" %}
+{% load i18n %}
+
+{% block hero_title %}{% trans "Добредојде назад." %}<br><span>{% trans "Патот те чека." %}</span>{% endblock %}
+{% block hero_text %}{% trans "Најави се за да пријавуваш проблеми на патиштата и да им помогнеш на другите возачи." %}{% endblock %}
+
+{% block card %}
+  <div class="af-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+  <h1>{% trans "Најава" %}</h1>
+  <p class="af-sub">{% trans "Влези за да пријавуваш проблеми на патот." %}</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if form.non_field_errors %}<div class="af-err" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+    <label for="id_username">{% trans "Корисничко име" %}</label>
+    <div class="af-field">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5f7580" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+      <input id="id_username" name="username" type="text" autocomplete="username" autofocus required value="{{ form.username.value|default_if_none:'' }}">
+    </div>
+
+    <label for="id_password">{% trans "Лозинка" %}</label>
+    <div class="af-field">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5f7580" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <input id="id_password" name="password" type="password" class="has-eye" autocomplete="current-password" required>
+      <button type="button" class="af-eye" data-toggle-pass="id_password" aria-label="{% trans 'Прикажи или скриј лозинка' %}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5f7580" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+
+    <button class="af-btn" type="submit">{% trans "Најави се" %} →</button>
+  </form>
+
+  <div class="af-or">{% trans "или" %}</div>
+  <a class="af-ghost" href="{% url 'home' %}">{% trans "Продолжи како гостин" %}</a>
+  <p class="af-foot">{% trans "Немаш профил?" %} <a href="{% url 'signup' %}">{% trans "Регистрирај се" %}</a></p>
+{% endblock %}

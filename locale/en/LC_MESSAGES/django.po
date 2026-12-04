@@ -1,0 +1,1383 @@
+# UrbanFlow English translations.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: UrbanFlow\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-06 00:39+0100\n"
+"PO-Revision-Date: 2026-11-24 12:00+0100\n"
+"Last-Translator: UrbanFlow Team\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: .\config\settings.py:131
+msgid "Македонски"
+msgstr "Macedonian"
+
+#: .\config\settings.py:132
+msgid "English"
+msgstr "English"
+
+#: .\core\templates\core\base.html:333
+msgid "Почетна"
+msgstr "Home"
+
+#: .\core\templates\core\base.html:338 .\core\templates\core\landing.html:702
+msgid "Патување"
+msgstr "Travel"
+
+#: .\core\templates\core\base.html:343 .\core\templates\core\landing.html:614
+#: .\core\templates\core\landing.html:703
+msgid "Паркинзи"
+msgstr "Parking"
+
+#: .\core\templates\core\base.html:348 .\core\templates\core\landing.html:632
+#: .\core\templates\core\landing.html:704
+msgid "Пријави"
+msgstr "Reports"
+
+#: .\core\templates\core\base.html:393
+msgid "Одјава"
+msgstr "Logout"
+
+#: .\core\templates\core\base.html:400
+msgid "Регистрација"
+msgstr "Register"
+
+#: .\core\templates\core\base.html:404
+msgid "Најава"
+msgstr "Login"
+
+#: .\core\templates\core\landing.html:499
+msgid "Патувај паметно."
+msgstr "Travel smart."
+
+#: .\core\templates\core\landing.html:500
+msgid "Биди информиран."
+msgstr "Stay informed."
+
+#: .\core\templates\core\landing.html:504
+msgid ""
+"Сè што ти е потребно за полесно движење низ Македонија. Планирај рута, "
+"пронајди паркинг и информирај ги другите за проблемите на патиштата."
+msgstr ""
+"Everything you need to get around North Macedonia more easily. Plan your "
+"route, find parking, and inform others about road problems."
+
+#: .\core\templates\core\landing.html:512
+msgid "Истражи ја мапата"
+msgstr "Explore the map"
+
+#: .\core\templates\core\landing.html:520
+#: .\core\templates\core\landing.html:667
+msgid "Пријави проблем"
+msgstr "Report a problem"
+
+#: .\core\templates\core\landing.html:583
+msgid "Што нуди UrbanFlow?"
+msgstr "What does UrbanFlow offer?"
+
+#: .\core\templates\core\landing.html:598
+msgid "Планирање рута"
+msgstr "Route planning"
+
+#: .\core\templates\core\landing.html:599
+msgid ""
+"Пронајди ја најсоодветната рута до твојата дестинација и види го проценетото"
+" време на патување."
+msgstr ""
+"Find the best route to your destination and see the estimated travel time."
+
+#: .\core\templates\core\landing.html:600
+#: .\core\templates\core\landing.html:616
+msgid "Истражи"
+msgstr "Explore"
+
+#: .\core\templates\core\landing.html:615
+msgid ""
+"Пронајди паркинг во близина на твојата дестинација, со растојание и достапни"
+" информации."
+msgstr ""
+"Find parking near your destination, with distance and available information."
+
+#: .\core\templates\core\landing.html:630
+msgid "Сообраќајни пријави"
+msgstr "Traffic reports"
+
+#: .\core\templates\core\landing.html:631
+msgid ""
+"Пријави проблеми на патиштата, како дупки и одрони, и помогни во подобра "
+"информираност."
+msgstr ""
+"Report road problems such as potholes and landslides, and help keep the "
+"community informed."
+
+#: .\core\templates\core\landing.html:647
+msgid "Последни пријавени проблеми"
+msgstr "Latest reported problems"
+
+#: .\core\templates\core\landing.html:648
+msgid "Погледни ги сите"
+msgstr "View all"
+
+#: .\core\templates\core\landing.html:660
+msgid "пред"
+msgstr "ago"
+
+#: .\core\templates\core\landing.html:665
+msgid "Сè уште нема пријавени проблеми."
+msgstr "There are no reported problems yet."
+
+#: .\core\templates\core\landing.html:666
+msgid "Забележи дупка, одрон или поплавена улица и помогни им на другите."
+msgstr ""
+"Notice a pothole, landslide, or flooded street? Report it and help others."
+
+#: .\core\templates\core\landing.html:674
+msgid "Заедно за побезбедни патишта."
+msgstr "Together for safer roads."
+
+#: .\core\templates\core\landing.html:675
+msgid "Секој корисник може да придонесе за подобро информирање на заедницата."
+msgstr "Every user can help keep the community better informed."
+
+#: .\core\templates\core\landing.html:697
+msgid "Паметно движење низ Македонија"
+msgstr "Smart mobility across North Macedonia"
+
+#: .\core\templates\core\landing.html:708
+msgid "Дипломска работа."
+msgstr "Graduation project."
+
+#: .\core\templates\core\parking.html:210
+msgid "Локација"
+msgstr "Location"
+
+#: .\core\templates\core\parking.html:211
+msgid "на пр. Охрид центар или адреса"
+msgstr "e.g. Ohrid city center or address"
+
+#: .\core\templates\core\parking.html:212
+msgid "Радиус"
+msgstr "Radius"
+
+#: .\core\templates\core\parking.html:213
+msgid "Барај паркинзи"
+msgstr "Search for parking"
+
+#: .\core\templates\core\parking.html:214
+msgid "Паркинзи во близина"
+msgstr "Nearby parking"
+
+#: .\core\templates\core\parking.html:216 .\core\templates\core\trip.html:355
+msgid "Услугата за паркинзи не одговара."
+msgstr "The parking service is not responding."
+
+#: .\core\templates\core\parking.html:217 .\core\templates\core\trip.html:356
+msgid "Обиди се повторно"
+msgstr "Try again"
+
+#: .\core\templates\core\parking.html:218 .\core\templates\core\trip.html:357
+msgid ""
+"Паркинзите се од OpenStreetMap. Цена и слободни места најчесто не се "
+"достапни."
+msgstr ""
+"Parking information is provided by OpenStreetMap. Prices and available "
+"spaces are usually not available."
+
+#: .\core\templates\core\parking.html:219 .\core\templates\core\trip.html:358
+msgid ""
+"Главната услуга не одговара, па е користена резервна: можно е да не се "
+"прикажани сите паркинзи."
+msgstr ""
+"The main service is not responding, so a backup service was used. Some "
+"parking locations may not be shown."
+
+#: .\core\templates\core\parking.html:220 .\core\templates\core\trip.html:359
+msgid "Нема внесени паркинзи во OpenStreetMap во овој радиус."
+msgstr "No parking locations are listed in OpenStreetMap within this radius."
+
+#: .\core\templates\core\parking.html:221 .\core\templates\core\trip.html:361
+msgid "Се плаќа"
+msgstr "Paid"
+
+#: .\core\templates\core\parking.html:222 .\core\templates\core\trip.html:362
+msgid "Бесплатно"
+msgstr "Free"
+
+#: .\core\templates\core\parking.html:223 .\core\templates\core\trip.html:360
+msgid "Паркинг"
+msgstr "Parking"
+
+#: .\core\templates\core\parking.html:224 .\core\templates\core\trip.html:363
+msgid "места"
+msgstr "spaces"
+
+#: .\core\templates\core\parking.html:225 .\core\templates\core\trip.html:364
+msgid "од дестинацијата"
+msgstr "from destination"
+
+#: .\core\templates\core\parking.html:227
+msgid "Внеси локација."
+msgstr "Enter a location."
+
+#: .\core\templates\core\parking.html:228 .\core\templates\core\trip.html:347
+msgid "Пребарувам…"
+msgstr "Searching…"
+
+#: .\core\templates\core\parking.html:229
+msgid "Барам локација…"
+msgstr "Searching for location…"
+
+#: .\core\templates\core\parking.html:230 .\core\templates\core\trip.html:351
+msgid "Не е пронајдено:"
+msgstr "Not found:"
+
+#: .\core\templates\core\parking.html:231 .\core\templates\core\trip.html:353
+msgid "Настана грешка при пребарувањето. Обиди се повторно."
+msgstr "An error occurred while searching. Please try again."
+
+#: .\core\templates\core\trip.html:348
+msgid "Внеси ги почетната и крајната локација."
+msgstr "Enter the starting point and destination."
+
+#: .\core\templates\core\trip.html:349
+msgid "Барам локации…"
+msgstr "Searching for locations…"
+
+#: .\core\templates\core\trip.html:350
+msgid "Пресметувам рута…"
+msgstr "Calculating route…"
+
+#: .\core\templates\core\trip.html:352
+msgid "Не е пронајдена рута меѓу овие две локации."
+msgstr "No route was found between these two locations."
+
+#: .\core\templates\core\trip.html:354
+msgid "Барам паркинзи кај дестинацијата…"
+msgstr "Searching for parking near the destination…"
+
+#: .\core\templates\core\trip.html:365
+msgid "Проценето време на патување"
+msgstr "Estimated travel time"
+
+#: .\core\templates\core\trip.html:366
+msgid "Според типични брзини, без сообраќај во живо."
+msgstr "Based on typical speeds, without live traffic data."
+
+#: .\core\templates\core\trip.html:367
+msgid "Илустративна проценка за"
+msgstr "Illustrative estimate for"
+
+#: .\core\templates\core\trip.html:368
+msgid "не е сообраќај во живо. Делови:"
+msgstr "not live traffic data. Route sections:"
+
+#: .\core\templates\core\trip.html:369
+msgid "Слободно"
+msgstr "Clear"
+
+#: .\core\templates\core\trip.html:370
+msgid "Побавно"
+msgstr "Slower"
+
+#: .\core\templates\core\trip.html:371
+msgid "Застој"
+msgstr "Congestion"
+
+#: .\core\templates\core\trip.html:372
+msgid "Сега"
+msgstr "Now"
+
+#: .\core\templates\core\trip.html:373
+msgid "мин"
+msgstr "min"
+
+#: .\core\templates\core\trip.html:374
+msgid "ч"
+msgstr "h"
+
+#: .\core\templates\core\trip.html:375
+msgid "Ако тргнеш сега: околу +"
+msgstr "If you leave now: approximately +"
+
+#: .\core\templates\core\trip.html:376
+msgid "од типичното време (илустративно)."
+msgstr "compared to the typical travel time (illustrative)."
+
+#: .\core\templates\core\trip.html:377
+msgid "Ако тргнеш сега: нема очекувано задржување (илустративно)."
+msgstr "If you leave now: no expected delay (illustrative)."
+
+#: .\core\templates\core\trip.html:378
+msgid "Илустрација, не е сообраќај во живо."
+msgstr "Illustration, not live traffic data."
+
+#: .\core\templates\core\trip.html:616
+msgid "Планирај патување"
+msgstr "Plan your trip"
+
+#: .\core\templates\core\trip.html:617
+msgid "Пронајди рута и паркинзи на твојата дестинација."
+msgstr "Find a route and parking at your destination."
+
+#: .\core\templates\core\trip.html:620
+msgid "Од"
+msgstr "From"
+
+#: .\core\templates\core\trip.html:624
+msgid "На пример: Скопје"
+msgstr "For example: Skopje"
+
+#: .\core\templates\core\trip.html:627
+msgid "До"
+msgstr "To"
+
+#: .\core\templates\core\trip.html:631
+msgid "На пример: Охрид"
+msgstr "For example: Ohrid"
+
+#: .\core\templates\core\trip.html:634
+msgid "Паркинзи околу дестинацијата"
+msgstr "Parking around the destination"
+
+#: .\core\templates\core\trip.html:642 .\core\templates\core\trip.html:1326
+msgid "Најди рута"
+msgstr "Find route"
+
+#: .\core\templates\core\trip.html:650
+msgid "Време на патување ако тргнеш подоцна"
+msgstr "Travel time if you leave later"
+
+#: .\core\templates\core\trip.html:651
+msgid "Илустрација"
+msgstr "Illustration"
+
+#: .\core\templates\core\trip.html:663
+msgid ""
+"Ова е илустративна проценка, а не мерење на сообраќај во живо во Македонија."
+msgstr ""
+"This is an illustrative estimate, not a measurement of live traffic in North"
+" Macedonia."
+
+#: .\core\templates\core\trip.html:668
+msgid "Паркинзи кај дестинацијата"
+msgstr "Parking at your destination"
+
+msgid "м"
+msgstr "m"
+
+msgid "км"
+msgstr "km"
+
+msgid "Пронајди паркинг"
+msgstr "Find parking"
+
+msgid "Погледни рута"
+msgstr "View Route"
+
+msgid "Пронајди слободни и платени паркинзи во близина на твојата локација."
+msgstr "Find free and paid parking near your location."
+
+msgid "Веќе имаш профил?"
+msgstr "Already have an account?"
+
+msgid "Паркиралиште"
+msgstr "Parking lot"
+
+msgid "Влези за да пријавуваш проблеми на патот."
+msgstr "Sign in to report road problems."
+
+msgid "Во близина на дестинацијата"
+msgstr "Near the destination"
+
+msgid "Добредојде назад."
+msgstr "Welcome back."
+
+msgid "Заедно до побезбедни патишта."
+msgstr "Together towards safer roads."
+
+msgid "Корисничко име"
+msgstr "Username"
+
+msgid "Креирај профил"
+msgstr "Create account"
+
+msgid "Лозинка"
+msgstr "Password"
+
+msgid "Направи профил за да пријавуваш проблеми."
+msgstr "Create an account to report problems."
+
+msgid ""
+"Направи профил и помогни им на другите возачи со пријави за проблеми на "
+"патиштата."
+msgstr "Create an account and help other drivers by reporting road problems."
+
+msgid "Најави се"
+msgstr "Log in"
+
+msgid ""
+"Најави се за да пријавуваш проблеми на патиштата и да им помогнеш на другите"
+" возачи."
+msgstr "Log in to report road problems and help other drivers."
+
+msgid "Најмалку 8 знаци, не само бројки."
+msgstr "At least 8 characters, not only numbers."
+
+msgid "Немаш профил?"
+msgstr "Don't have an account?"
+
+msgid "Од точка до точка"
+msgstr "From point to point"
+
+msgid "Патот те чека."
+msgstr "The road is waiting."
+
+msgid "Потврди лозинка"
+msgstr "Confirm password"
+
+msgid "Придружи се на заедницата."
+msgstr "Join the community."
+
+msgid "Прикажи или скриј лозинка"
+msgstr "Show or hide password"
+
+msgid "Продолжи како гостин"
+msgstr "Continue as guest"
+
+msgid "Регистрирај се"
+msgstr "Sign up"
+
+msgid "или"
+msgstr "or"
+
+msgid "Мој профил"
+msgstr "My profile"
+
+msgid "Член од"
+msgstr "Member since"
+
+msgid "Уреди профил"
+msgstr "Edit profile"
+
+msgid "Слика на профилот"
+msgstr "Profile photo"
+
+msgid "Избери слика"
+msgstr "Choose photo"
+
+msgid "Отстрани ја сликата"
+msgstr "Remove photo"
+
+msgid "JPG, PNG или WEBP, најмногу 3 MB."
+msgstr "JPG, PNG or WEBP, up to 3 MB."
+
+msgid "Корисничкото име не може да се менува."
+msgstr "The username cannot be changed."
+
+msgid "Зачувај промени"
+msgstr "Save changes"
+
+msgid "Профилот е ажуриран."
+msgstr "Profile updated."
+
+msgid "Сликата е премногу голема (најмногу 3 MB)."
+msgstr "The photo is too large (maximum 3 MB)."
+
+msgid "Дозволени се JPG, PNG или WEBP."
+msgstr "Only JPG, PNG or WEBP are allowed."
+
+msgid "Веќе ја потврди оваа пријава."
+msgstr "You have already confirmed this report."
+
+msgid "Внеси адреса или кликни на мапата за да ја означиш локацијата."
+msgstr "Enter an address or click on the map to mark the location."
+
+msgid "Внеси адреса или кликни на мапата."
+msgstr "Enter an address or click on the map."
+
+msgid "Во обработка"
+msgstr "In progress"
+
+msgid "Друго"
+msgstr "Other"
+
+msgid "Дупка"
+msgstr "Pothole"
+
+msgid "Е-пошта"
+msgstr "Email"
+
+msgid "За да пријавуваш проблеми, најави се."
+msgstr "To report and confirm problems, please log in."
+
+msgid "Избери локација на мапата или внеси адреса."
+msgstr "Choose a location on the map or enter an address."
+
+msgid "Избрана локација на мапата"
+msgstr "Location selected on the map"
+
+msgid "Име и презиме"
+msgstr "Full name"
+
+msgid "Името е предолго."
+msgstr "The name is too long."
+
+msgid "Испрати пријава"
+msgstr "Submit report"
+
+msgid "Категорија"
+msgstr "Category"
+
+msgid "Локација (адреса или место)"
+msgstr "Location (address or place)"
+
+msgid "Локацијата мора да е во Македонија."
+msgstr "The location must be in Macedonia."
+
+msgid "Наслов"
+msgstr "Title"
+
+msgid "Не е пронајдена локација."
+msgstr "Location not found."
+
+msgid "Не можеш да потврдуваш своја пријава."
+msgstr "You cannot confirm your own report."
+
+msgid "Нема пријави за прикажување."
+msgstr "No reports to show."
+
+msgid "Нова"
+msgstr "New"
+
+msgid "Оваа пријава е решена."
+msgstr "This report is resolved."
+
+msgid "Овој е-маил веќе е регистриран."
+msgstr "This email is already registered."
+
+msgid "Одрон"
+msgstr "Landslide"
+
+msgid "Опис (по избор)"
+msgstr "Description (optional)"
+
+msgid "Оштетен знак"
+msgstr "Damaged sign"
+
+msgid "Поплава"
+msgstr "Flood"
+
+msgid "Потврдена"
+msgstr "Confirmed"
+
+msgid "Потврдено од тебе"
+msgstr "Confirmed by you"
+
+msgid "Потврди"
+msgstr "Confirm"
+
+msgid "Пријава"
+msgstr "Report"
+
+msgid "Пријавата е испратена."
+msgstr "The report has been submitted."
+
+msgid "Пријавата е потврдена."
+msgstr "The report has been confirmed."
+
+msgid "Пријавени проблеми на рутата:"
+msgstr "Reported problems on the route:"
+
+msgid ""
+"Пријави дупка, одрон или поплавен дел од патот. Пријавата ја потврдуваат "
+"други корисници, а администраторот ја проверува."
+msgstr ""
+"Report a pothole, a landslide or a flooded section of the road. Other users "
+"confirm the report and the administrator reviews it."
+
+msgid "Пријави на проблеми"
+msgstr "Problem reports"
+
+msgid "Пријави нов проблем"
+msgstr "Report a new problem"
+
+msgid "Решена"
+msgstr "Resolved"
+
+msgid "Сите"
+msgstr "All"
+
+msgid "Сите пријави"
+msgstr "All reports"
+
+msgid "Статус"
+msgstr "Status"
+
+msgid "Твоја пријава"
+msgstr "Your report"
+
+msgid ""
+"Пријави дупка, одрон или поплавен дел од патот. Администраторот ги проверува"
+" пријавите."
+msgstr ""
+"Report a pothole, a landslide or a flooded section of the road. "
+"Administrator reviews it."
+
+msgid "Дали сигурно сакаш да ја избришеш пријавата?"
+msgstr "Are you sure you want to delete this report?"
+
+msgid "Избриши"
+msgstr "Delete"
+
+msgid "Можеш да бришеш само свои пријави."
+msgstr "You can only delete your own reports."
+
+msgid "Пријавата е избришана."
+msgstr "The report has been deleted."
+
+msgid "Само администратор може да го менува статусот."
+msgstr "Only an administrator can change the status."
+
+msgid "Невалиден статус."
+msgstr "Invalid status."
+
+msgid "Статусот е променет."
+msgstr "The status has been changed."
+
+msgid "За да пријавиш проблем, мора да си најавен."
+msgstr "To report a problem, you must be logged in."
+
+msgid "Затвори"
+msgstr "Close"
+
+msgid "Активни"
+msgstr "Active"
+
+msgid "Име"
+msgstr "Name"
+
+msgid "Корисник"
+msgstr "User"
+
+msgid "Корисници"
+msgstr "Users"
+
+msgid "Назад кон пријавите"
+msgstr "Back to reports"
+
+msgid "Најмногу пријави"
+msgstr "Most reports"
+
+msgid "Најнови"
+msgstr "Newest"
+
+msgid "Нема корисници."
+msgstr "No users."
+
+msgid "Оваа страна е само за администратор."
+msgstr "This page is for administrators only."
+
+msgid "Подреди по"
+msgstr "Sort by"
+
+msgid "Пребарај"
+msgstr "Search"
+
+msgid "Пребарај по име, корисничко име или е-пошта"
+msgstr "Search by name, username or email"
+
+msgid "админ"
+msgstr "admin"
+
+msgid "Очекуван сообраќај"
+msgstr "Expected traffic"
+
+msgid "Нема пронајдени паркинзи во овој радиус."
+msgstr "No parking found within this radius."
+
+msgid "Улога"
+msgstr "Role"
+
+msgid "Администратор"
+msgstr "Administrator"
+
+msgid "Направи администратор"
+msgstr "Make administrator"
+
+msgid "Тргни администратор"
+msgstr "Remove administrator"
+
+msgid "Дали сигурно сакаш да ја промениш улогата на овој корисник?"
+msgstr "Are you sure you want to change this user's role?"
+
+msgid "Корисникот е направен администратор."
+msgstr "The user is now an administrator."
+
+msgid "Администраторот е тргнат."
+msgstr "Administrator rights removed."
+
+msgid "Не можеш да ја промениш својата улога."
+msgstr "You cannot change your own role."
+
+msgid "Само главен администратор може да менува улоги."
+msgstr "Only a main administrator can change roles."
+
+msgid "од времето без сообраќај."
+msgstr "compared with the no-traffic time."
+
+msgid "Сообраќај на рутата"
+msgstr "Traffic on the route"
+
+msgid ""
+"Google Maps не може да се вчита. Провери го клучот и обиди се повторно."
+msgstr "Google Maps could not be loaded. Check the key and try again."
+
+msgid "Недостасува клуч за Google Maps (GOOGLE_MAPS_BROWSER_KEY во .env)."
+msgstr "The Google Maps key is missing (GOOGLE_MAPS_BROWSER_KEY in .env)."
+
+msgid "Ако тргнеш сега: нема очекувано задржување."
+msgstr "If you leave now: no delays are expected."
+
+msgid "Затворен пат"
+msgstr "Road closed"
+
+msgid "Пробиштип"
+msgstr "Probistip"
+
+msgid "Оштетен капак од шахта"
+msgstr "Damaged manhole cover"
+
+msgid "Моја локација"
+msgstr "My location"
+
+msgid "Определувам локација…"
+msgstr "Finding your location…"
+
+msgid "Локацијата не е достапна на оваа врска (потребен е HTTPS)."
+msgstr "Location is not available on this connection (HTTPS is required)."
+
+msgid ""
+"Дозволата за локација е одбиена. Дозволи ја во поставките на прелистувачот."
+msgstr "Location permission was denied. Allow it in your browser settings."
+
+msgid "Определувањето на локацијата трае предолго. Обиди се повторно."
+msgstr "Finding your location is taking too long. Please try again."
+
+msgid "Локацијата не може да се определи."
+msgstr "Your location could not be determined."
+
+msgid "Твојата локација е надвор од Македонија."
+msgstr "Your location is outside North Macedonia."
+
+msgid ""
+"Можеш да испратиш најмногу %(n)d пријави на час. Обиди се повторно подоцна."
+msgstr ""
+"You can submit at most %(n)d reports per hour. Please try again later."
+
+msgid "Совет за тргнување"
+msgstr "Departure advice"
+
+msgid "Сообраќајот е слободен."
+msgstr "Traffic is free-flowing."
+
+msgid "Има благо забавување на рутата."
+msgstr "There is a slight slowdown on the route."
+
+msgid "Има засилен сообраќај на рутата."
+msgstr "There is heavy traffic on the route."
+
+msgid "Има голем метеж на рутата."
+msgstr "There is a major traffic jam on the route."
+
+msgid "Најдобро е да тргнеш сега."
+msgstr "It is best to leave now."
+
+msgid ""
+"Ако тргнеш за {m} мин, патувањето трае {best} наместо {now}, односно {save} "
+"мин пократко."
+msgstr ""
+"If you leave in {m} min, the trip takes {best} instead of {now}, which is "
+"{save} min shorter."
+
+msgid "Се очекува гужвата да опаѓа."
+msgstr "Traffic is expected to ease."
+
+msgid "Се очекува гужвата да расте."
+msgstr "Traffic is expected to get worse."
+
+msgid "На рутата има 1 активна пријава на проблем, внимавај."
+msgstr "There is 1 active problem report on the route, be careful."
+
+msgid "На рутата има {n} активни пријави на проблеми, внимавај."
+msgstr "There are {n} active problem reports on the route, be careful."
+
+msgid "Совет според Google сообраќајот и пријавите од корисници."
+msgstr "Advice based on Google traffic and user reports."
+
+msgid "Можно итно"
+msgstr "Possibly urgent"
+
+msgid "Внимание"
+msgstr "Attention"
+
+msgid ""
+"Веќе постои слична активна пријава на околу %(d)d м од оваа локација: "
+"„%(t)s“. Ако сепак сакаш да ја испратиш, притисни „Испрати пријава“ "
+"повторно."
+msgstr ""
+"A similar active report already exists about %(d)d m from this location: "
+"“%(t)s”. If you still want to submit, press “Submit report” again."
+
+# --- Додадено: улоги, историја, фотографии, потврди, алтернативни рути,
+# филтри ---
+msgid "Избери рута"
+msgstr "Choose a route"
+
+msgid "Рута"
+msgstr "Route"
+
+msgid "најбрза"
+msgstr "fastest"
+
+msgid "Нема пријавени проблеми на оваа рута."
+msgstr "No reported problems on this route."
+
+msgid "{km} км од почетокот · {d} м од рутата"
+msgstr "{km} km from the start · {d} m from the route"
+
+msgid "Проценката за тргнување подоцна е за рута А."
+msgstr "The estimate for leaving later is for route A."
+
+msgid "Плаќање"
+msgstr "Payment"
+
+msgid "Само бесплатни"
+msgstr "Free only"
+
+msgid "Само платени"
+msgstr "Paid only"
+
+msgid "Без податок за плаќање"
+msgstr "No payment data"
+
+msgid "Прикажани:"
+msgstr "Shown:"
+
+msgid "од"
+msgstr "of"
+
+msgid "Нема паркинзи за избраниот филтер."
+msgstr "No parking lots match the selected filter."
+
+msgid "За многу паркинзи Google нема податок дали се плаќа."
+msgstr "For many parking lots Google has no data on whether they are paid."
+
+msgid "Сликата е премногу голема (најмногу 5 MB)."
+msgstr "The photo is too large (5 MB at most)."
+
+msgid "Дали сигурно сакаш да ја тргнеш сликата?"
+msgstr "Are you sure you want to remove the photo?"
+
+msgid "Слична пријава веќе постои"
+msgstr "A similar report already exists"
+
+msgid ""
+"Ако е истиот проблем, потврди ја постојната пријава наместо да правиш нова."
+msgstr ""
+"If it is the same problem, confirm the existing report instead of creating a"
+" new one."
+
+msgid "Потврди ја постојната пријава"
+msgstr "Confirm the existing report"
+
+msgid "Ако е друг проблем, притисни „Испрати пријава“ повторно."
+msgstr "If it is a different problem, press “Submit report” again."
+
+msgid "Фотографијата повторно избери ја."
+msgstr "Please select the photo again."
+
+msgid "Фотографија (по избор)"
+msgstr "Photo (optional)"
+
+msgid ""
+"JPG, PNG или WEBP, најмногу 5 MB. Локацијата од сликата (GPS) се брише."
+msgstr ""
+"JPG, PNG or WEBP, up to 5 MB. The photo's location data (GPS) is removed."
+
+msgid "Фотографија од пријавата"
+msgstr "Photo of the report"
+
+msgid "Колку корисници потврдиле дека проблемот постои"
+msgstr "How many users confirmed that the problem exists"
+
+msgid "И јас го гледам ова"
+msgstr "I can see this too"
+
+msgid "Историја на статус"
+msgstr "Status history"
+
+msgid "Белешка (по избор)"
+msgstr "Note (optional)"
+
+msgid "Зачувај"
+msgstr "Save"
+
+msgid "Тргни ја сликата"
+msgstr "Remove photo"
+
+msgid "на околу %(d)s м од оваа локација"
+msgstr "about %(d)s m from this location"
+
+msgid "Модератор"
+msgstr "Moderator"
+
+msgid "Потврди од корисници"
+msgstr "User confirmations"
+
+msgid "Сликата е премногу голема (најмногу %(mb)d MB)."
+msgstr "The photo is too large (%(mb)d MB at most)."
+
+msgid "Сликата има премногу голема резолуција."
+msgstr "The photo's resolution is too high."
+
+msgid "Фајлот не е валидна слика."
+msgstr "The file is not a valid image."
+
+msgid ""
+"Премногу неуспешни обиди за најава. Обиди се повторно по неколку минути."
+msgstr "Too many failed login attempts. Try again in a few minutes."
+
+msgid "Промена на статус"
+msgstr "Status change"
+
+msgid "Историја на статуси"
+msgstr "Status history"
+
+msgid "Потврда"
+msgstr "Confirmation"
+
+msgid "Премногу регистрации од оваа адреса. Обиди се повторно подоцна."
+msgstr "Too many sign-ups from this address. Try again later."
+
+msgid "Само модератор или администратор може да го менува статусот."
+msgstr "Only a moderator or administrator can change the status."
+
+msgid "Пријавата веќе го има тој статус."
+msgstr "The report already has that status."
+
+msgid "Благодариме, потврдата е зачувана."
+msgstr "Thank you, your confirmation has been saved."
+
+msgid "Не можеш да потврдиш своја пријава."
+msgstr "You cannot confirm your own report."
+
+msgid "Веќе си ја потврдил оваа пријава."
+msgstr "You have already confirmed this report."
+
+msgid "Решена пријава не може да се потврдува."
+msgstr "A resolved report cannot be confirmed."
+
+msgid "Само модератор или администратор може да ја тргне сликата."
+msgstr "Only a moderator or administrator can remove the photo."
+
+msgid "Сликата е тргната."
+msgstr "The photo has been removed."
+
+msgid "Невалидна улога."
+msgstr "Invalid role."
+
+msgid "Корисникот веќе ја има таа улога."
+msgstr "The user already has that role."
+
+msgid "Улогата е променета."
+msgstr "The role has been changed."
+
+msgid "АБВ"
+msgstr "ABC"
+
+msgid "Измени ја пријавата"
+msgstr "Edit report"
+
+msgid "Ако ја преместиш локацијата за повеќе од 150 м, потврдите се бришат."
+msgstr ""
+"If you move the location by more than 150 m, the confirmations are deleted."
+
+msgid "Тргни ја сегашната слика"
+msgstr "Remove the current photo"
+
+msgid "Ако прикачиш нова слика, ја заменува сегашната."
+msgstr "A new photo replaces the current one."
+
+msgid "Зачувај ги измените"
+msgstr "Save changes"
+
+msgid "Откажи"
+msgstr "Cancel"
+
+msgid "Прикажи на мапата"
+msgstr "Show on map"
+
+msgid "изменета"
+msgstr "edited"
+
+msgid "Измени"
+msgstr "Edit"
+
+msgid "Можеш да менуваш само свои пријави."
+msgstr "You can only edit your own reports."
+
+msgid "Решена пријава не може да се менува."
+msgstr "A resolved report cannot be edited."
+
+msgid "Локацијата е преместена, па претходните потврди се избришани."
+msgstr "The location was moved, so the previous confirmations were deleted."
+
+msgid "Пријавата е изменета."
+msgstr "The report has been edited."
+
+#: core/templates/core/trip.html
+msgid "Камера"
+msgstr "Camera"
+
+#: core/templates/core/trip.html
+msgid "Камери на рутата:"
+msgstr "Cameras on the route:"
+
+#: core/models.py
+msgid "Отвори на сајтот на ЈПДП"
+msgstr "Open on the PESR website"
+
+#: core/templates/core/trip.html
+msgid "Сликата од камерата моментално не е достапна."
+msgstr "The camera image is currently unavailable."
+
+#: core/models.py
+msgid "Извор: Јавно претпријатие за државни патишта"
+msgstr "Source: Public Enterprise for State Roads"
+
+#: core/templates/core/trip.html
+msgid "Времето на рутата"
+msgstr "Weather on the route"
+
+#: core/models.py
+msgid "Почеток"
+msgstr "Start"
+
+#: core/models.py
+msgid "Крај"
+msgstr "End"
+
+#: core/models.py
+msgid "Податоци за времето:"
+msgstr "Weather data by"
+
+#: core/models.py
+msgid "Ведро"
+msgstr "Clear"
+
+#: core/models.py
+msgid "Делумно облачно"
+msgstr "Partly cloudy"
+
+#: core/models.py
+msgid "Облачно"
+msgstr "Cloudy"
+
+#: core/models.py
+msgid "Магла"
+msgstr "Fog"
+
+#: core/models.py
+msgid "Ситен дожд"
+msgstr "Drizzle"
+
+#: core/models.py
+msgid "Дожд"
+msgstr "Rain"
+
+#: core/models.py
+msgid "Снег"
+msgstr "Snow"
+
+#: core/models.py
+msgid "Грмотевици"
+msgstr "Thunderstorms"
+
+#: core/templates/core/trip.html
+msgid "Се очекуваат грмотевици на рутата. Ако можеш, одложи го патувањето."
+msgstr ""
+"Thunderstorms are expected on the route. If you can, postpone the trip."
+
+#: core/models.py
+msgid ""
+"Се очекува поледица или лизгав коловоз. Вози бавно и со соодветна опрема."
+msgstr ""
+"Ice or a slippery road is expected. Drive slowly and with suitable "
+"equipment."
+
+#: core/templates/core/trip.html
+msgid "Се очекува снег на рутата. Провери ја опремата и вози бавно."
+msgstr "Snow is expected on the route. Check your equipment and drive slowly."
+
+#: core/templates/core/trip.html
+msgid "Се очекува магла на рутата. Намали ја брзината и вклучи ги светлата."
+msgstr "Fog is expected on the route. Slow down and turn on your lights."
+
+#: core/templates/core/trip.html
+msgid ""
+"Се очекува дожд на рутата. Зголеми го растојанието и намали ја брзината."
+msgstr ""
+"Rain is expected on the route. Increase your following distance and slow "
+"down."
+
+#: core/templates/core/trip.html
+msgid ""
+"Се очекува силен ветер на рутата. Внимавај на отворени делници и мостови."
+msgstr ""
+"Strong wind is expected on the route. Be careful on open stretches and "
+"bridges."
+
+#: core/templates/core/trip.html
+msgid "Ако тргнеш за {m} мин, временските услови на рутата се подобруваат."
+msgstr "If you leave in {m} min, the weather conditions on the route improve."
+
+#: core/models.py
+msgid ""
+"Совет според Google сообраќајот, пријавите од корисници и временската "
+"прогноза."
+msgstr ""
+"Advice based on Google traffic, user reports and the weather forecast."
+
+#: core/models.py
+msgid "Географска ширина"
+msgstr "Latitude"
+
+#: core/models.py
+msgid "Географска должина"
+msgstr "Longitude"
+
+#: core/templates/core/trip.html
+msgid "Страница со камерата"
+msgstr "Camera page"
+
+#: core/templates/core/trip.html
+msgid "Линк до страницата на ЈПДП (или друг извор) каде се гледа камерата."
+msgstr ""
+"Link to the PESR page (or another source) where the camera can be viewed."
+
+#: core/models.py
+msgid "Директна слика"
+msgstr "Direct image"
+
+#: core/models.py
+msgid ""
+"Само ако изворот дозволува директно користење. Остави празно за да има само "
+"линк."
+msgstr ""
+"Only if the source allows direct use. Leave empty to provide a link only."
+
+#: core/models.py
+msgid "Прикажи ја сликата преку серверот"
+msgstr "Show the image through the server"
+
+#: core/models.py
+msgid ""
+"Серверот ја презема сликата и ја кешира неколку секунди. Задолжително ако "
+"сликата е на http (сајтот е https)."
+msgstr ""
+"The server fetches the image and caches it for a few seconds. Required if "
+"the image is on http (the site is https)."
+
+#: core/models.py
+msgid "Активна"
+msgstr "Active"
+
+#: core/templates/core/trip.html
+msgid "Камери"
+msgstr "Cameras"
+
+#: core/models.py
+msgid "Координатите се надвор од Македонија."
+msgstr "The coordinates are outside North Macedonia."
+
+#: core/models.py
+msgid "Внеси барем линк до страницата или директна слика."
+msgstr "Enter at least a page link or a direct image."
+
+#: core/models.py
+msgid "За прикажување преку серверот потребна е директна слика."
+msgstr "A direct image is required to show it through the server."
+
+#: core/templates/core/trip.html
+msgid "Слика од камерата, се освежува на секои 30 секунди."
+msgstr "Camera image, refreshed every 30 seconds."
+
+#: core/templates/core/trip.html
+msgid "Гледај во живо"
+msgstr "Watch live"
+
+#: core/templates/core/trip.html
+msgid "Се вчитува видеото…"
+msgstr "Loading video…"
+
+#: core/templates/core/trip.html
+msgid "Видеото не може да се прикаже овде."
+msgstr "The video can't be shown here."
+
+#: core/models.py
+msgid "Видео стрим (HLS)"
+msgstr "Video stream (HLS)"
+
+#: core/templates/core/trip.html
+msgid ""
+"Адреса што завршува на .m3u8 и е на https. Видеото се пушта само кога "
+"корисникот ќе кликне „Гледај во живо“."
+msgstr ""
+"An address ending in .m3u8 on https. The video plays only when the user "
+"clicks “Watch live”."
+
+#: core/models.py
+msgid "Внеси барем линк до страницата, видео стрим или директна слика."
+msgstr "Enter at least a page link, a video stream or a direct image."
+
+#: core/models.py
+msgid ""
+"Видео стримот мора да е на https (сајтот е https, а прелистувачот блокира "
+"мешана содржина)."
+msgstr ""
+"The video stream must be on https (the site is https and the browser blocks "
+"mixed content)."
+
+#: core/models.py
+msgid "Видео стримот треба да е HLS адреса што завршува на .m3u8."
+msgstr "The video stream must be an HLS address ending in .m3u8."
+
+#: core/templates/core/trip.html
+msgid "врнежи {p}"
+msgstr "precipitation {p}"
+
+#: core/templates/core/trip.html
+msgid "Поледица"
+msgstr "Ice"
+
+#: core/templates/core/trip.html
+msgid "Силен ветер"
+msgstr "Strong wind"
+
+#: core/templates/core/trip.html
+msgid "Без опасни услови на рутата."
+msgstr "No hazardous conditions on the route."
+
+#: core/templates/core/trip.html
+msgid "Температура од {tmin}° до {tmax}°."
+msgstr "Temperature from {tmin}° to {tmax}°."
+
+#: core/templates/core/trip.html
+msgid "Температура околу {t}°."
+msgstr "Temperature around {t}°."
+
+#: core/templates/core/trip.html
+msgid "{what} на околу {km} км, околу {time}."
+msgstr "{what} at about {km} km, around {time}."
+
+#: core/templates/core/trip.html
+msgid "{what} од {from} до {to} км, околу {time}."
+msgstr "{what} from {from} to {to} km, around {time}."
+
+#: core/templates/core/trip.html
+msgid "Потоа времето се смирува."
+msgstr "Then the weather calms down."
+
+#: core/templates/core/trip.html
+msgid "Најлошо: {what}, околу {km} км"
+msgstr "Worst: {what}, about {km} km"
+
+#: core/templates/core/trip.html
+msgid "Веројатност за врнежи по рутата"
+msgstr "Chance of precipitation along the route"
+
+#: core/templates/core/trip.html
+msgid "Отвори ја прогнозата за времето по рутата"
+msgstr "Open the weather forecast for the route"
+
+#: core/templates/core/trip.html
+msgid "Врнежи до {p}"
+msgstr "Precipitation up to {p}"
+
+#: core/templates/core/trip.html
+msgid "Ветар до {v} км/ч"
+msgstr "Wind up to {v} km/h"
+
+#: core/templates/core/trip.html
+msgid "Дел од патот по мрак"
+msgstr "Part of the trip after dark"
+
+#: core/models.py
+msgid "Насоки (видео стримови)"
+msgstr "Directions (video streams)"
+
+#: core/models.py
+msgid ""
+"За камери со повеќе насоки: [{\"label\": \"Насока 1: …\", \"stream\": "
+"\"https://….m3u8\"}]. Првата се пушта прва."
+msgstr ""
+"For cameras with several directions: [{\"label\": \"Direction 1: …\", "
+"\"stream\": \"https://….m3u8\"}]. The first one plays first."
+
+#: core/models.py
+msgid "Насоките мора да бидат листа."
+msgstr "Directions must be a list."
+
+#: core/models.py
+msgid "Секоја насока мора да има „label“ и „stream“ (текст)."
+msgstr "Every direction must have a “label” and a “stream” (text)."
+
+#: core/templates/core/trip.html
+msgid "Причина:"
+msgstr "Reason:"
+
+#: core/templates/core/trip.html
+msgid "стримот не постои под ова име (HTTP 404)."
+msgstr "the stream does not exist under this name (HTTP 404)."
+
+#: core/templates/core/trip.html
+msgid "серверот врати грешка (HTTP {code})."
+msgstr "the server returned an error (HTTP {code})."
+
+#: core/templates/core/trip.html
+msgid "серверот не одговара (истече времето)."
+msgstr "the server is not responding (timed out)."
+
+#: core/templates/core/trip.html
+msgid ""
+"мрежна грешка: серверот е недостапен или не дозволува прикажување на овој "
+"сајт (CORS)."
+msgstr ""
+"network error: the server is unavailable or does not allow this site to show"
+" it (CORS)."
+
+#: core/templates/core/trip.html
+msgid "одговорот не е валиден видео-стрим."
+msgstr "the response is not a valid video stream."
+
+#: core/templates/core/trip.html
+msgid "прелистувачот не може да го пушти видеото."
+msgstr "the browser cannot play the video."
+
+#: core/templates/core/trip.html
+msgid "прелистувачот не поддржува HLS."
+msgstr "the browser does not support HLS."
+
+#: core/templates/core/trip.html
+msgid "плеерот не може да се вчита (провери ја врската)."
+msgstr "the player could not be loaded (check your connection)."
+
+#: core/templates/core/trip.html
+msgid "непозната грешка"
+msgstr "unknown error"

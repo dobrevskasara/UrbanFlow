@@ -1,0 +1,627 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+{% get_current_language as LANG %}
+
+{% trans "Локација" as t_location %}
+{% trans "на пр. Охрид центар или адреса" as t_placeholder %}
+{% trans "Радиус" as t_radius %}
+{% trans "Барај паркинзи" as t_search %}
+{% trans "Паркинзи во близина" as t_nearby %}
+{% trans "Барам паркинзи кај дестинацијата…" as t_searching_parking %}
+{% trans "Услугата за паркинзи не одговара." as t_parking_error %}
+{% trans "Обиди се повторно" as t_retry %}
+{% trans "Нема пронајдени паркинзи во овој радиус." as t_no_parking %}
+{% trans "Се плаќа" as t_paid %}
+{% trans "Бесплатно" as t_free %}
+{% trans "Плаќање" as t_fee_filter %}
+{% trans "Сите" as t_fee_all %}
+{% trans "Само бесплатни" as t_fee_only_free %}
+{% trans "Само платени" as t_fee_only_paid %}
+{% trans "Без податок за плаќање" as t_fee_unknown %}
+{% trans "Прикажани:" as t_shown %}
+{% trans "од" as t_of %}
+{% trans "Нема паркинзи за избраниот филтер." as t_no_filtered %}
+{% trans "За многу паркинзи Google нема податок дали се плаќа." as t_fee_hint %}
+{% trans "Паркинг" as t_parking %}
+{% trans "Паркиралиште" as t_parking %}
+{% trans "од дестинацијата" as t_from_destination %}
+{% trans "м" as t_meters %}
+{% trans "Внеси локација." as t_enter_location %}
+{% trans "Пребарувам…" as t_searching %}
+{% trans "Барам локација…" as t_searching_location %}
+{% trans "Не е пронајдено:" as t_not_found %}
+{% trans "Настана грешка при пребарувањето. Обиди се повторно." as t_error %}
+{% trans "Google Maps не може да се вчита. Провери го клучот и обиди се повторно." as t_map_error %}
+{% trans "Недостасува клуч за Google Maps (GOOGLE_MAPS_BROWSER_KEY во .env)." as t_no_key %}
+{% trans "Моја локација" as t_my_location %}
+{% trans "Определувам локација…" as t_locating %}
+{% trans "Локацијата не е достапна на оваа врска (потребен е HTTPS)." as t_loc_nohttps %}
+{% trans "Дозволата за локација е одбиена. Дозволи ја во поставките на прелистувачот." as t_loc_denied %}
+{% trans "Определувањето на локацијата трае предолго. Обиди се повторно." as t_loc_timeout %}
+{% trans "Локацијата не може да се определи." as t_loc_unavailable %}
+{% trans "Твојата локација е надвор од Македонија." as t_loc_outside %}
+
+<style>
+  :root { --teal: #0f6e8c; --ink: #10252d; --muted: #4b636b; --line: #dde5e6; }
+  #wrap { display: flex; height: calc(100vh - 56px); }
+  #side { width: 380px; flex-shrink: 0; overflow-y: auto; padding: 20px; background: #fff; border-right: 1px solid var(--line); color: var(--ink); }
+  #map { flex: 1; min-width: 0; }
+  #side label { font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+  #go { background: var(--teal); border: 0; font-weight: 600; height: 44px; }
+  #go:hover { background: #0c5a73; }
+  .card-box { border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-top: 16px; }
+  .big { font-size: 34px; font-weight: 700; line-height: 1.1; }
+  .sec-title { font-weight: 600; margin: 24px 0 8px; }
+  .prow { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; font-size: 14px; }
+  .prow:hover { background: #f4f8f8; }
+  .prow small { color: var(--muted); display: block; }
+  .prow .d { text-align: right; white-space: nowrap; }
+  .note { font-size: 12px; color: var(--muted); }
+  .err { color: #a32b1d; }
+  @media (max-width: 768px) {
+    #wrap { flex-direction: column; height: auto; }
+    #side { width: 100%; border-right: 0; }
+    #map { height: 60vh; flex: none; }
+  }
+.trip-heading {
+    margin-bottom: 24px;
+}
+
+.trip-heading h2 {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+    margin: 0 0 7px;
+    color: var(--trip-ink);
+}
+
+.trip-heading p {
+    color: var(--trip-muted);
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.5;
+}
+  /* поле со копче „Моја локација“ внатре */
+  .locfield { position: relative; --h: 46px; }
+  .locfield.sm { --h: 38px; }
+  .locfield input { padding-right: 50px !important; }
+  .locbtn { position: absolute; right: 6px; top: calc((var(--h) - 34px) / 2); width: 34px; height: 34px;
+            border: 0; border-radius: 50%; background: transparent; color: #0f6e8c; display: grid; place-items: center;
+            cursor: pointer; padding: 0; transition: background .18s, color .18s, transform .18s; }
+  .locbtn:hover { background: rgba(15, 110, 140, .13); transform: scale(1.1); }
+  .locbtn:focus-visible { outline: 2px solid #0f6e8c; outline-offset: 2px; }
+  .locbtn:disabled { cursor: wait; transform: none; }
+  .locbtn.loading { animation: locpulse 1.2s ease-out infinite; }
+  .locbtn.loading svg { animation: locspin 1.8s linear infinite; }
+  .locbtn.active { background: #0f6e8c; color: #fff; }
+  .locfield input.is-myloc { color: #0f6e8c; font-weight: 700; background: #eef7fa; }
+  .mehere { width: 18px; height: 18px; border-radius: 50%; background: #1d6ff2; border: 3px solid #fff;
+            animation: mehere 1.8s ease-out infinite; }
+  @keyframes locpulse { 0% { box-shadow: 0 0 0 0 rgba(15, 110, 140, .45); } 100% { box-shadow: 0 0 0 13px rgba(15, 110, 140, 0); } }
+  @keyframes locspin { to { transform: rotate(360deg); } }
+  @keyframes mehere { 0% { box-shadow: 0 0 0 0 rgba(29, 111, 242, .5); } 100% { box-shadow: 0 0 0 22px rgba(29, 111, 242, 0); } }
+  @media (prefers-reduced-motion: reduce) { .locbtn.loading, .locbtn.loading svg, .mehere { animation: none; } }
+</style>
+
+<div id="wrap">
+  <aside id="side">
+    <div class="trip-heading">
+        <h2>{% trans "Пронајди паркинг" %}</h2>
+        <p>{% trans "Пронајди слободни и платени паркинзи во близина на твојата локација." %}</p>
+    </div>
+    <label for="q">{{ t_location }}</label>
+    <div class="locfield sm mb-2">
+      <input id="q" class="form-control" placeholder="{{ t_placeholder }}">
+      <button type="button" id="myLoc" class="locbtn" title="{% trans 'Моја локација' %}" aria-label="{% trans 'Моја локација' %}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button>
+    </div>
+
+    <label for="radius">{{ t_radius }}</label>
+    <select id="radius" class="form-select mb-3">
+      <option value="300">300 {% trans "м" %}</option>
+      <option value="500" selected>500 {% trans "м" %}</option>
+      <option value="1000">1 {% trans "км" %}</option>
+    </select>
+
+    <button id="go" class="btn btn-primary w-100">{{ t_search }}</button>
+    <div id="msg" class="note mt-3" role="status"></div>
+    <div id="result"></div>
+
+    <div id="parkingBox" style="display:none;">
+      <div class="sec-title">{{ t_nearby }}</div>
+      <label for="feeFilter">{{ t_fee_filter }}</label>
+      <select id="feeFilter" class="form-select mb-1">
+        <option value="all" selected>{{ t_fee_all }}</option>
+        <option value="free">{{ t_fee_only_free }}</option>
+        <option value="paid">{{ t_fee_only_paid }}</option>
+        <option value="unknown">{{ t_fee_unknown }}</option>
+      </select>
+      <div id="feeCount" class="note mb-2"></div>
+      <div id="parkingList"></div>
+      <div class="note mt-2">{{ t_fee_hint }}</div>
+    </div>
+  </aside>
+
+  <div id="map"></div>
+</div>
+
+<script>
+  // Преводи од Django
+  const T = {
+    searchingParking: "{{ t_searching_parking|escapejs }}",
+    parkingError: "{{ t_parking_error|escapejs }}",
+    retry: "{{ t_retry|escapejs }}",
+    noParking: "{{ t_no_parking|escapejs }}",
+    paid: "{{ t_paid|escapejs }}",
+    free: "{{ t_free|escapejs }}",
+    shown: "{{ t_shown|escapejs }}",
+    of: "{{ t_of|escapejs }}",
+    noFiltered: "{{ t_no_filtered|escapejs }}",
+    parking: "{{ t_parking|escapejs }}",
+    fromDestination: "{{ t_from_destination|escapejs }}",
+    meters: "{{ t_meters|escapejs }}",
+    enterLocation: "{{ t_enter_location|escapejs }}",
+    searching: "{{ t_searching|escapejs }}",
+    searchingLocation: "{{ t_searching_location|escapejs }}",
+    notFound: "{{ t_not_found|escapejs }}",
+    error: "{{ t_error|escapejs }}",
+    search: "{{ t_search|escapejs }}",
+    mapError: "{{ t_map_error|escapejs }}",
+    noKey: "{{ t_no_key|escapejs }}",
+    myLocation: "{{ t_my_location|escapejs }}",
+    locating: "{{ t_locating|escapejs }}",
+    locNoHttps: "{{ t_loc_nohttps|escapejs }}",
+    locDenied: "{{ t_loc_denied|escapejs }}",
+    locTimeout: "{{ t_loc_timeout|escapejs }}",
+    locUnavailable: "{{ t_loc_unavailable|escapejs }}",
+    locOutside: "{{ t_loc_outside|escapejs }}"
+  };
+
+  const HAS_KEY = {{ GOOGLE_MAPS_BROWSER_KEY|yesno:"true,false" }};
+
+  const $ = id => document.getElementById(id);
+
+  // Се полнат кога ќе се вчита Google Maps (initMap)
+  let map, infoWin, AdvancedMarkerElement, Geocoder, Place;
+  let lastDest = null;
+  let lastParkingError = "";
+  let lastText = "";
+  let myPos = null;
+  let parkingData = [];   // последниот резултат (филтрирањето не праќа ново барање до Google)
+
+  // Група објекти на мапата што може да се избришат одеднаш
+  function makeLayer() {
+    const items = [];
+
+    return {
+      add(o) {
+        items.push(o);
+        return o;
+      },
+      clear() {
+        items.forEach(o => {
+          if (o.setMap) o.setMap(null);
+          else o.map = null;
+        });
+        items.length = 0;
+      }
+    };
+  }
+
+  const layer = makeLayer();
+  const parkLayer = makeLayer();
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;"
+    }[c]));
+  }
+
+  function say(t, isErr) {
+    $("msg").textContent = t;
+    $("msg").className = "note mt-3" + (isErr ? " err" : "");
+  }
+
+  function distanceM(lat1, lon1, lat2, lon2) {
+    const R = 6371000, rad = x => x * Math.PI / 180;
+    const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 +
+      Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+    return Math.round(2 * R * Math.asin(Math.sqrt(a)));
+  }
+
+  // ---------- Google Maps ----------
+  $("go").disabled = true;
+
+  if (!HAS_KEY) say(T.noKey, true);
+
+  // Google го вика ова ако клучот е одбиен (погрешен клуч или адреса)
+  window.gm_authFailure = () => say(T.mapError, true);
+
+  // ---------- Моја локација (GPS на уредот; бара HTTPS или localhost) ----------
+  function getMyLocation() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation || !window.isSecureContext) {
+        reject({ code: 0 });
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        err => reject(err),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+  }
+
+  function inMacedonia(p) {
+    return p.lat >= 40.8 && p.lat <= 42.4 && p.lon >= 20.4 && p.lon <= 23.1;
+  }
+
+  function locationErrorText(err, d) {
+    if (!err || err.code === 0) return d.locNoHttps;
+    if (err.code === 1) return d.locDenied;
+    if (err.code === 3) return d.locTimeout;
+    return d.locUnavailable;
+  }
+
+  window.initMap = async function () {
+    try {
+      const [maps, marker, geocoding, places] = await Promise.all([
+        google.maps.importLibrary("maps"),
+        google.maps.importLibrary("marker"),
+        google.maps.importLibrary("geocoding"),
+        google.maps.importLibrary("places")
+      ]);
+
+      AdvancedMarkerElement = marker.AdvancedMarkerElement;
+      Geocoder = geocoding.Geocoder;
+      Place = places.Place;
+
+      map = new maps.Map($("map"), {
+        center: { lat: 41.6, lng: 21.7 },
+        zoom: 8,
+        mapId: "DEMO_MAP_ID",
+        streetViewControl: false,
+        mapTypeControl: false,
+        fullscreenControl: false
+      });
+
+      map.fitBounds({ south: 40.85, west: 20.4, north: 42.4, east: 23.05 });
+
+      infoWin = new maps.InfoWindow();
+
+      $("go").disabled = false;
+    } catch (e) {
+      say(T.mapError, true);
+    }
+  };
+
+  // Кружен маркер со балонче на клик
+  function dot(pos, color, title, html, group) {
+    const el = document.createElement("div");
+
+    el.style.cssText =
+      "width:16px;height:16px;border-radius:50%;border:2px solid #fff;" +
+      "box-shadow:0 1px 4px rgba(0,0,0,.4);background:" + color + ";";
+
+    const m = new AdvancedMarkerElement({
+      map,
+      position: pos,
+      content: el,
+      title: title || ""
+    });
+
+    m.addListener("click", () => {
+      infoWin.setContent(html);
+      infoWin.open({ map, anchor: m });
+    });
+
+    return group.add(m);
+  }
+
+  // Име или адреса -> координати (само Македонија)
+  async function geocode(text) {
+    try {
+      const res = await new Geocoder().geocode({
+        address: text,
+        region: "MK",
+        componentRestrictions: { country: "MK" }
+      });
+
+      const r = res.results && res.results[0];
+
+      if (!r) return null;
+
+      const loc = r.geometry.location;
+
+      return { lat: loc.lat(), lon: loc.lng() };
+
+    } catch (e) {
+      if (e && e.code === "ZERO_RESULTS") return null;
+      throw e;
+    }
+  }
+
+  // Дали паркингот се плаќа или е бесплатен (Google ги дава како true/false)
+  function feeOf(po) {
+    if (!po) return "";
+
+    const g = k => po["has" + k] ?? po[k.charAt(0).toLowerCase() + k.slice(1)];
+
+    const paid = g("PaidParkingLot") || g("PaidGarageParking") || g("PaidStreetParking");
+    const free = g("FreeParkingLot") || g("FreeGarageParking") || g("FreeStreetParking");
+
+    return paid ? T.paid : free ? T.free : "";
+  }
+
+  // Исто како feeOf, но како код што може да се филтрира: "paid" | "free" | "" (нема податок)
+  function feeKind(po) {
+    if (!po) return "";
+
+    const g = k => po["has" + k] ?? po[k.charAt(0).toLowerCase() + k.slice(1)];
+
+    const paid = g("PaidParkingLot") || g("PaidGarageParking") || g("PaidStreetParking");
+    const free = g("FreeParkingLot") || g("FreeGarageParking") || g("FreeStreetParking");
+
+    return paid ? "paid" : free ? "free" : "";
+  }
+
+  // ---------- Паркинзи (Places API) ----------
+  async function findParking(dest, radius) {
+    try {
+      const { places } = await Place.searchNearby({
+        fields: ["displayName", "location", "parkingOptions"],
+        locationRestriction: {
+          center: { lat: dest.lat, lng: dest.lon },
+          radius
+        },
+        includedTypes: ["parking"],
+        maxResultCount: 20,
+        rankPreference: "DISTANCE",
+        language: "{{ LANG|escapejs }}",
+        region: "MK"
+      });
+
+      return places
+        .map(p => ({
+          name: p.displayName,
+          fee: feeOf(p.parkingOptions),
+          kind: feeKind(p.parkingOptions),
+          lat: p.location.lat(),
+          lon: p.location.lng(),
+          dist: distanceM(dest.lat, dest.lon, p.location.lat(), p.location.lng())
+        }))
+        .sort((x, y) => x.dist - y.dist);
+
+    } catch (e) {
+      console.error("Places searchNearby:", e);
+      lastParkingError = String((e && (e.code || e.message)) || e).slice(0, 120);
+      return null;
+    }
+  }
+
+  async function loadParking(dest) {
+    parkLayer.clear();
+    $("parkingList").innerHTML = "";
+    $("parkingBox").style.display = "none";
+
+    lastParkingError = "";
+    say(T.searchingParking);
+
+    const list = await findParking(dest, Number($("radius").value));
+
+    if (list === null) {
+      $("msg").className = "note mt-3 err";
+      $("msg").innerHTML = esc(T.parkingError) + (lastParkingError ? ' [' + esc(lastParkingError) + ']' : '') + ' <a href=\"#\" id=\"retry\">' + esc(T.retry) + '</a>';
+      $("retry").onclick = e => {
+        e.preventDefault();
+        loadParking(dest);
+      };
+      return;
+    }
+
+    say("");
+    parkingData = list;
+    $("feeFilter").value = "all";
+    $("parkingBox").style.display = "block";
+    renderParking();
+  }
+
+  // Ја црта листата и маркерите според избраниот филтер за плаќање
+  function renderParking() {
+    parkLayer.clear();
+    $("parkingList").innerHTML = "";
+    $("feeCount").textContent = "";
+
+    if (!parkingData.length) {
+      $("feeFilter").style.display = "none";
+      $("parkingList").innerHTML = '<div class="note">' + esc(T.noParking) + '</div>';
+      return;
+    }
+
+    $("feeFilter").style.display = "";
+
+    const f = $("feeFilter").value;
+    const list = f === "all" ? parkingData : parkingData.filter(p => (p.kind || "unknown") === f);
+
+    $("feeCount").textContent = T.shown + " " + list.length + " " + T.of + " " + parkingData.length;
+
+    if (!list.length) {
+      $("parkingList").innerHTML = '<div class="note">' + esc(T.noFiltered) + '</div>';
+      return;
+    }
+
+    list.forEach(p => {
+      const name = p.name || T.parking;
+
+      const html =
+        "<b>" + esc(name) + "</b><br>" +
+        p.dist + " " + esc(T.meters) + " " + esc(T.fromDestination) +
+        (p.fee ? "<br>" + esc(p.fee) : "");
+
+      const marker = dot({ lat: p.lat, lng: p.lon }, "#0f6e8c", name, html, parkLayer);
+
+      const row = document.createElement("div");
+      row.className = "prow";
+
+      row.innerHTML =
+        "<span>" + esc(name) +
+        "<small>" + esc(p.fee) + "</small></span>" +
+        "<span class='d'>" + p.dist + " " + esc(T.meters) +
+        "<small>" + esc(T.fromDestination) + "</small></span>";
+
+      row.onclick = () => {
+        map.panTo({ lat: p.lat, lng: p.lon });
+        map.setZoom(18);
+        infoWin.setContent(html);
+        infoWin.open({ map, anchor: marker });
+      };
+
+      $("parkingList").appendChild(row);
+    });
+  }
+
+  $("feeFilter").onchange = renderParking;
+
+  // Ја прикажува локацијата, кругот на радиусот и паркинзите
+  async function show(place, text) {
+    layer.clear();
+    parkLayer.clear();
+    infoWin.close();
+
+    $("parkingList").innerHTML = "";
+    $("parkingBox").style.display = "none";
+
+    const radius = Number($("radius").value);
+    const center = { lat: place.lat, lng: place.lon };
+
+    const pin = layer.add(new AdvancedMarkerElement({
+      map,
+      position: center,
+      title: text
+    }));
+
+    pin.addListener("click", () => {
+      infoWin.setContent("<b>" + esc(text) + "</b>");
+      infoWin.open({ map, anchor: pin });
+    });
+
+    const circle = layer.add(new google.maps.Circle({
+      map,
+      center,
+      radius,
+      strokeColor: "#0f6e8c",
+      strokeWeight: 1,
+      fillColor: "#0f6e8c",
+      fillOpacity: 0.05
+    }));
+
+    map.fitBounds(circle.getBounds());
+
+    lastDest = place;
+    lastText = text;
+
+    await loadParking(place);
+  }
+
+  async function run() {
+    if (!map) return;
+
+    const text = $("q").value.trim();
+
+    if (!text) {
+      say(T.enterLocation, true);
+      return;
+    }
+
+    const btn = $("go");
+    btn.disabled = true;
+    btn.textContent = T.searching;
+
+    try {
+      say(T.searchingLocation);
+
+      const place = (myPos && text === T.myLocation) ? myPos : await geocode(text);
+
+      if (!place) {
+        say(T.notFound + " " + text, true);
+        return;
+      }
+
+      await show(place, text);
+
+    } catch (e) {
+      say(T.error, true);
+
+    } finally {
+      btn.disabled = false;
+      btn.textContent = T.search;
+    }
+  }
+
+  $("go").onclick = run;
+
+  function setMyLocUi(on) {
+    $("myLoc").classList.toggle("active", on);
+    $("q").classList.toggle("is-myloc", on);
+  }
+
+  $("myLoc").onclick = async () => {
+    if (!map) return;
+
+    const btn = $("myLoc");
+
+    btn.disabled = true;
+    btn.classList.add("loading");
+    say(T.locating);
+
+    try {
+      const p = await getMyLocation();
+
+      if (!inMacedonia(p)) {
+        setMyLocUi(false);
+        say(T.locOutside, true);
+        return;
+      }
+
+      myPos = p;
+      $("q").value = T.myLocation;
+      setMyLocUi(true);
+      btn.disabled = false;
+      btn.classList.remove("loading");
+      await run();
+
+    } catch (err) {
+      setMyLocUi(false);
+      say(locationErrorText(err, T), true);
+
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove("loading");
+    }
+  };
+
+  $("q").addEventListener("input", () => {
+    myPos = null;
+    setMyLocUi(false);
+  });
+
+  $("radius").onchange = () => {
+    if (lastDest && map) show(lastDest, lastText);
+  };
+
+  $("q").addEventListener("keydown", e => {
+    if (e.key === "Enter") run();
+  });
+</script>
+
+{% if GOOGLE_MAPS_BROWSER_KEY %}
+<script async src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_BROWSER_KEY|urlencode }}&amp;loading=async&amp;language={{ LANG }}&amp;region=MK&amp;v=weekly&amp;callback=initMap"></script>
+{% endif %}
+
+{% endblock %}

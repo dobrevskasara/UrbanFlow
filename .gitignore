@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.idea/
+media/
+db.sqlite3
+staticfiles/
+
+tests_js/_rendered/
+tests_js/node_modules/
+tests_js/package*.json

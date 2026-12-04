@@ -1,0 +1,109 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block head %}
+<style>
+  .pf { background: #f3f7fa; min-height: calc(100vh - 56px); padding: 40px 24px 64px; color: #10252d; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  .pf * { box-sizing: border-box; }
+  .pf-wrap { max-width: 980px; margin: 0 auto; }
+  .pf-card { background: #fff; border: 1px solid #e3ebf0; border-radius: 24px; box-shadow: 0 18px 48px rgba(11,42,61,.10); overflow: hidden; }
+  .pf-banner { height: 140px; background: radial-gradient(500px 220px at 80% 30%, rgba(29,111,242,.5), transparent 65%), linear-gradient(135deg, #061821, #0d3b57); }
+  .pf-head { display: flex; align-items: flex-end; gap: 24px; padding: 0 40px; margin-top: -64px; flex-wrap: wrap; }
+  .pf-avatar { width: 128px; height: 128px; border-radius: 50%; border: 5px solid #fff; background: #1d6ff2; color: #fff; display: flex; align-items: center;
+    justify-content: center; font-size: 52px; font-weight: 800; overflow: hidden; flex: none; box-shadow: 0 8px 24px rgba(11,42,61,.2); }
+  .pf-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pf-who { padding-bottom: 8px; }
+  .pf-who h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+  .pf-who p { margin: 2px 0 0; color: #4b636b; font-size: 15px; }
+  .pf-body { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; padding: 32px 40px 40px; }
+  .pf-info h2, .pf-form h2 { margin: 0 0 16px; font-size: 18px; font-weight: 800; }
+  .pf-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e9eff3; font-size: 15px; }
+  .pf-row span:first-child { color: #4b636b; }
+  .pf-row span:last-child { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+  .pf label { display: block; font-size: 13px; font-weight: 600; color: #3d5560; margin-bottom: 6px; }
+  .pf input[type=text], .pf input[type=email] { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #c5d2d9; border-radius: 12px; font-size: 16px;
+    font-family: inherit; background: #f8fbfd; color: #10252d; margin-bottom: 16px; }
+  .pf input:focus { outline: 3px solid rgba(29,111,242,.35); border-color: #1d6ff2; }
+  .pf input[disabled] { color: #5f7580; background: #eef3f6; }
+  .pf-photo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pf label.pf-file { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border: 1.5px solid #c5d2d9; border-radius: 12px; background: #fff;
+    font-weight: 600; font-size: 14px; cursor: pointer; }
+  .pf-file:hover { background: #f3f7fa; }
+  .pf-file input { display: none; }
+  .pf label.pf-check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #3d5560; font-weight: 500 !important; margin: 0 !important; }
+  .pf-hint { font-size: 12.5px; color: #4b636b; margin: 4px 0 18px; }
+  .pf-err { color: #a32b1d; font-size: 13px; margin: -10px 0 14px; }
+  .pf-ok { background: #e6f6ec; color: #17653a; border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; font-size: 15px; }
+  .pf-btn { height: 50px; padding: 0 28px; border: 0; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, #1d6ff2, #1558c4); box-shadow: 0 10px 24px rgba(29,111,242,.3); }
+  .pf-btn:hover { filter: brightness(1.07); }
+  @media (max-width: 800px) { .pf-body { grid-template-columns: 1fr; padding: 24px; } .pf-head { padding: 0 24px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pf">
+  <div class="pf-wrap">
+    {% for m in messages %}<div class="pf-ok" role="status">{{ m }}</div>{% endfor %}
+    <div class="pf-card">
+      <div class="pf-banner"></div>
+      <div class="pf-head">
+        <div class="pf-avatar" id="avatarBox">
+          {% if profile.photo %}<img id="avatarImg" src="{{ profile.photo.url }}" alt="">{% else %}<span id="avatarInitial">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</span>{% endif %}
+        </div>
+        <div class="pf-who">
+          <h1>{% firstof user.get_full_name user.username %}</h1>
+          <p>@{{ user.username }}</p>
+        </div>
+      </div>
+
+      <div class="pf-body">
+        <div class="pf-info">
+          <h2>{% trans "Мој профил" %}</h2>
+          <div class="pf-row"><span>{% trans "Име и презиме" %}</span><span>{{ user.get_full_name|default:"—" }}</span></div>
+          <div class="pf-row"><span>{% trans "Корисничко име" %}</span><span>{{ user.username }}</span></div>
+          <div class="pf-row"><span>{% trans "Е-пошта" %}</span><span>{{ user.email|default:"—" }}</span></div>
+          <div class="pf-row"><span>{% trans "Член од" %}</span><span>{{ user.date_joined|date:"d.m.Y" }}</span></div>
+        </div>
+
+        <form class="pf-form" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <h2>{% trans "Уреди профил" %}</h2>
+
+          <label>{% trans "Слика на профилот" %}</label>
+          <div class="pf-photo">
+            <label class="pf-file">{% trans "Избери слика" %}<input type="file" name="photo" id="photoInput" accept="image/jpeg,image/png,image/webp"></label>
+            {% if profile.photo %}<label class="pf-check"><input type="checkbox" name="remove_photo"> {% trans "Отстрани ја сликата" %}</label>{% endif %}
+          </div>
+          <div class="pf-hint">{% trans "JPG, PNG или WEBP, најмногу 3 MB." %}</div>
+          {% for e in form.photo.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+
+          <label for="id_full_name">{% trans "Име и презиме" %}</label>
+          <input id="id_full_name" name="full_name" type="text" autocomplete="name" required value="{{ form.full_name.value|default_if_none:'' }}">
+          {% for e in form.full_name.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+
+          <label for="id_email">{% trans "Е-пошта" %}</label>
+          <input id="id_email" name="email" type="email" autocomplete="email" required value="{{ form.email.value|default_if_none:'' }}">
+          {% for e in form.email.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+
+          <label for="id_username">{% trans "Корисничко име" %}</label>
+          <input id="id_username" type="text" value="{{ user.username }}" disabled>
+          <div class="pf-hint" style="margin-top:-8px">{% trans "Корисничкото име не може да се менува." %}</div>
+
+          <button class="pf-btn" type="submit">{% trans "Зачувај промени" %}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById("photoInput").addEventListener("change", function () {
+    var f = this.files[0]; if (!f) return;
+    var box = document.getElementById("avatarBox");
+    var img = document.getElementById("avatarImg");
+    if (!img) { box.innerHTML = ""; img = document.createElement("img"); img.id = "avatarImg"; img.alt = ""; box.appendChild(img); }
+    img.src = URL.createObjectURL(f);
+  });
+</script>
+{% endblock %}

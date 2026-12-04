@@ -1,0 +1,595 @@
+{% extends "core/base.html" %}
+{% load i18n l10n timeago %}
+
+{% block head %}
+<style>
+  .rp { background: #f3f7fa; min-height: calc(100vh - 56px); padding: 32px 24px 64px; color: #10252d; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  .rp * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  .rp-wrap { max-width: 1400px; margin: 0 auto; }
+  .rp h1 { margin: 0 0 6px; font-size: clamp(28px, 3vw, 38px); font-weight: 800; letter-spacing: -.02em; }
+  .rp-lead { margin: 0 0 20px; color: #4b636b; font-size: 16px; max-width: 760px; }
+  .rp label { display: block; font-size: 13px; font-weight: 600; color: #3d5560; margin-bottom: 6px; }
+  .rp input[type=text], .rp select, .rp textarea { width: 100%; padding: 0 14px; border: 1px solid #c5d2d9; border-radius: 12px; font-size: 15px; font-family: inherit;
+    background: #f8fbfd; color: #10252d; margin-bottom: 14px; }
+  .rp input[type=text], .rp select { height: 46px; }
+  .rp textarea { padding: 12px 14px; min-height: 92px; resize: vertical; }
+  .rp input:focus, .rp select:focus, .rp textarea:focus { outline: 3px solid rgba(29,111,242,.35); border-color: #1d6ff2; }
+  .rp-msg { border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 15px; background: #e6f6ec; color: #17653a; }
+  .rp-msg.error { background: #fdecec; color: #a32b1d; }
+  .rp-msg.info { background: #e7f0fb; color: #1558c4; }
+
+  /* голема мапа со копче и панел над неа */
+  .rp-mapbox { position: relative; height: clamp(560px, 78vh, 820px); border-radius: 22px; overflow: hidden; border: 1px solid #e3ebf0; box-shadow: 0 14px 40px rgba(11,42,61,.12); }
+  #map { position: absolute; inset: 0; }
+  .rp-fab { position: absolute; top: 16px; right: 16px; z-index: 1000; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 22px; border: 0; border-radius: 999px;
+    background: linear-gradient(135deg, #1d6ff2, #1558c4); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 26px rgba(29,111,242,.4); font-family: inherit; }
+  .rp-fab:hover { filter: brightness(1.08); }
+  .rp-fab span { font-size: 22px; line-height: 1; margin-top: -2px; }
+  .rp-pop { position: absolute; z-index: 1100; background: #fff; border-radius: 18px; box-shadow: 0 18px 48px rgba(11,42,61,.28); }
+  .rp-needlogin { top: 76px; right: 16px; width: min(360px, calc(100% - 32px)); padding: 20px 22px; }
+  .rp-needlogin b { display: block; font-size: 16px; line-height: 1.4; margin-bottom: 12px; }
+  .rp-needlogin a.main { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 10px; background: #1d6ff2; color: #fff; font-weight: 700; text-decoration: none; margin-right: 12px; }
+  .rp-needlogin a.alt { color: #1558c4; font-weight: 700; }
+  .rp-drawer { top: 16px; left: 16px; bottom: 56px; width: min(400px, calc(100% - 32px)); padding: 22px; overflow-y: auto; }
+  .rp-drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .rp-drawer-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+  .rp-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #eef3f6; font-size: 22px; line-height: 1; cursor: pointer; color: #3d5560; }
+  .rp-x:hover { background: #dfe8ee; }
+  .rp-hint { font-size: 12.5px; color: #4b636b; margin: -8px 0 14px; }
+  .rp-pick { font-size: 13px; color: #17653a; margin: -6px 0 14px; min-height: 18px; }
+  .rp-err { color: #a32b1d; font-size: 13px; margin: -8px 0 12px; }
+  .rp-btn { width: 100%; height: 50px; border: 0; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, #1d6ff2, #1558c4); box-shadow: 0 10px 24px rgba(29,111,242,.3); font-family: inherit; }
+  .rp-btn:hover { filter: brightness(1.07); }
+
+  .rp-filter { display: flex; align-items: end; gap: 14px; flex-wrap: wrap; margin: 32px 0 16px; }
+  .rp-filter h2 { margin: 0 auto 0 0; font-size: 22px; font-weight: 800; }
+  .rp-filter label { margin: 0 0 4px; }
+  .rp-filter select { margin: 0; min-width: 190px; }
+  .rp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+  .rp-item { background: #fff; border: 1px solid #e3ebf0; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px rgba(11,42,61,.06); }
+  .rp-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rp-item h3 { margin: 0; font-size: 18px; font-weight: 800; }
+  .rp-tag { padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #e7f0fb; color: #1558c4; }
+  .rp-tag.new { background: #fde8e8; color: #b42318; }
+  .rp-tag.confirmed { background: #fdeccf; color: #a15c07; }
+  .rp-tag.in_progress { background: #e7f0fb; color: #1558c4; }
+  .rp-tag.resolved { background: #e6f6ec; color: #17653a; }
+  .rp-desc { margin: 0; color: #3d5560; font-size: 14.5px; line-height: 1.5; }
+  .rp-meta { font-size: 13px; color: #4b636b; }
+  .rp-admin { display: flex; align-items: center; gap: 10px; background: #f3f7fa; border-radius: 10px; padding: 8px 12px; }
+  .rp-admin label { margin: 0; white-space: nowrap; }
+  .rp-admin select { margin: 0; height: 38px; }
+  .rp-del { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border: 1.5px solid #c8402f; border-radius: 10px; background: #fff;
+    color: #b42318; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .rp-del:hover { background: #fdecec; }
+  .rp-chip { display: inline-flex; align-items: center; gap: 8px; margin-left: 10px; padding: 4px 6px 4px 14px; border-radius: 999px; background: #e7f0fb; color: #1558c4; font-size: 14px; font-weight: 700; vertical-align: middle; }
+  .rp-chip a { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: #1558c4; text-decoration: none; }
+  .rp-adminbar { margin-top: 28px; padding-top: 22px; border-top: 1px solid #dde7ee; display: flex; justify-content: flex-end; }
+  .rp-adminbtn { display: inline-flex; align-items: center; height: 46px; padding: 0 24px; border-radius: 12px; background: #0b2a3d; color: #fff; font-weight: 700; text-decoration: none; }
+  .rp-adminbtn:hover { background: #12415c; color: #fff; }
+  .rp-empty { grid-column: 1 / -1; background: #fff; border: 1px dashed #c5d2d9; border-radius: 16px; padding: 28px; color: #4b636b; text-align: center; }
+  @media (max-width: 720px) { .rp-drawer { top: 76px; bottom: 56px; left: 12px; width: calc(100% - 24px); } .rp-mapbox { height: 78vh; } }
+  /* поле со копче „Моја локација“ внатре */
+  .locfield { position: relative; --h: 46px; }
+  .locfield.sm { --h: 38px; }
+  .locfield input { padding-right: 50px !important; }
+  .locbtn { position: absolute; right: 6px; top: calc((var(--h) - 34px) / 2); width: 34px; height: 34px;
+            border: 0; border-radius: 50%; background: transparent; color: #0f6e8c; display: grid; place-items: center;
+            cursor: pointer; padding: 0; transition: background .18s, color .18s, transform .18s; }
+  .locbtn:hover { background: rgba(15, 110, 140, .13); transform: scale(1.1); }
+  .locbtn:focus-visible { outline: 2px solid #0f6e8c; outline-offset: 2px; }
+  .locbtn:disabled { cursor: wait; transform: none; }
+  .locbtn.loading { animation: locpulse 1.2s ease-out infinite; }
+  .locbtn.loading svg { animation: locspin 1.8s linear infinite; }
+  .locbtn.active { background: #0f6e8c; color: #fff; }
+  .locfield input.is-myloc { color: #0f6e8c; font-weight: 700; background: #eef7fa; }
+  .mehere { width: 18px; height: 18px; border-radius: 50%; background: #1d6ff2; border: 3px solid #fff;
+            animation: mehere 1.8s ease-out infinite; }
+  @keyframes locpulse { 0% { box-shadow: 0 0 0 0 rgba(15, 110, 140, .45); } 100% { box-shadow: 0 0 0 13px rgba(15, 110, 140, 0); } }
+  @keyframes locspin { to { transform: rotate(360deg); } }
+  @keyframes mehere { 0% { box-shadow: 0 0 0 0 rgba(29, 111, 242, .5); } 100% { box-shadow: 0 0 0 22px rgba(29, 111, 242, 0); } }
+  @media (prefers-reduced-motion: reduce) { .locbtn.loading, .locbtn.loading svg, .mehere { animation: none; } }
+  .rp-msg.warning { background: #fff4d6; color: #7a5600; }
+  .rp-tags { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .rp-urg { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .rp-urg.high { background: #fde3df; color: #a32b1d; }
+  .rp-urg.medium { background: #fff1cc; color: #7a5600; }
+
+  /* фотографија, потврди, историја, предупредување за слична пријава */
+  .rp-photo { display: block; border-radius: 12px; overflow: hidden; background: #eef3f6; }
+  .rp-photo img { display: block; width: 100%; max-height: 220px; object-fit: cover; }
+  .rp-count { font-size: 13px; font-weight: 700; color: #3d5560; }
+  .rp-confirmbtn, .rp-save, .rp-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; }
+  .rp-confirmbtn { border: 1.5px solid #1d6ff2; background: #fff; color: #1558c4; }
+  .rp-confirmbtn:hover { background: #eef4ff; }
+  .rp-save { border: 0; background: #1d6ff2; color: #fff; }
+  .rp-save:hover { filter: brightness(1.08); }
+  .rp-ghost { border: 1.5px solid #c5d2d9; background: #fff; color: #3d5560; }
+  .rp-ghost:hover { background: #f3f7fa; }
+  .rp-admin { flex-wrap: wrap; }
+  .rp .rp-admin input[type=text] { margin: 0; height: 38px; flex: 1 1 150px; min-width: 0; }
+  .rp-hist { font-size: 13px; color: #3d5560; }
+  .rp-hist summary { cursor: pointer; font-weight: 700; color: #1558c4; }
+  .rp-hist ol { list-style: none; margin: 8px 0 0; padding: 0 0 0 4px; border-left: 2px solid #dde7ee; }
+  .rp-hist li { padding: 0 0 8px 12px; position: relative; }
+  .rp-hist li::before { content: ""; position: absolute; left: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #c5d2d9; }
+  .rp-note { margin-top: 2px; color: #3d5560; }
+  .rp-dup { background: #fff4d6; color: #5c4300; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 14px; line-height: 1.45; }
+  .rp-dup b { display: block; margin-bottom: 4px; }
+  .rp-dup .rp-confirmbtn { margin-top: 8px; background: #fff; }
+  .rp-file { width: 100%; margin-bottom: 6px; font-size: 14px; }
+
+  /* измена, локација, акции */
+  .rp-link { border: 0; background: none; padding: 0; color: #1558c4; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+  .rp-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rp-actions .rp-ghost, .rp-cancel { text-decoration: none; }
+  .rp-cancel { margin-left: 8px; }
+  .rp-curphoto { margin: 4px 0 8px; }
+  .rp-curphoto img { display: block; max-width: 100%; max-height: 140px; border-radius: 10px; margin-bottom: 6px; }
+  .rp-check { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+  .rp .rp-check input { width: auto; height: auto; margin: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% get_current_language as LANG %}
+{% trans "Барам локација…" as t_searching %}
+{% trans "Не е пронајдена локација." as t_not_found %}
+{% trans "Дали сигурно сакаш да ја избришеш пријавата?" as t_sure %}
+{% trans "Внеси адреса или кликни на мапата." as t_need_loc %}
+{% trans "Избрана локација на мапата" as t_picked %}
+{% trans "Настана грешка при пребарувањето. Обиди се повторно." as t_error %}
+{% trans "Google Maps не може да се вчита. Провери го клучот и обиди се повторно." as t_map_error %}
+{% trans "Недостасува клуч за Google Maps (GOOGLE_MAPS_BROWSER_KEY во .env)." as t_no_key %}
+{% trans "Моја локација" as t_my_location %}
+{% trans "Определувам локација…" as t_locating %}
+{% trans "Локацијата не е достапна на оваа врска (потребен е HTTPS)." as t_loc_nohttps %}
+{% trans "Дозволата за локација е одбиена. Дозволи ја во поставките на прелистувачот." as t_loc_denied %}
+{% trans "Определувањето на локацијата трае предолго. Обиди се повторно." as t_loc_timeout %}
+{% trans "Локацијата не може да се определи." as t_loc_unavailable %}
+{% trans "Твојата локација е надвор од Македонија." as t_loc_outside %}
+{% trans "Сликата е премногу голема (најмногу 5 MB)." as t_photo_big %}
+{% trans "Дали сигурно сакаш да ја тргнеш сликата?" as t_sure_photo %}
+{% trans "Потврди од корисници" as t_confirms %}
+<div class="rp">
+  <div class="rp-wrap">
+    <h1>{% trans "Пријави на проблеми" %}</h1>
+    <p class="rp-lead">{% trans "Пријави дупка, одрон или поплавен дел од патот. Администраторот ги проверува пријавите." %}</p>
+
+    {% for m in messages %}<div class="rp-msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+
+    <div class="rp-mapbox">
+      <div id="map"></div>
+
+      <button type="button" class="rp-fab" id="fab" aria-expanded="false" aria-controls="{% if user.is_authenticated %}drawer{% else %}needLogin{% endif %}"><span aria-hidden="true">+</span>{% trans "Пријави проблем" %}</button>
+
+      {% if user.is_authenticated %}
+      <aside class="rp-pop rp-drawer" id="drawer" {% if not form_open %}hidden{% endif %}>
+        <div class="rp-drawer-head">
+          <h2>{% if editing %}{% trans "Измени ја пријавата" %}{% else %}{% trans "Пријави нов проблем" %}{% endif %}</h2>
+          <button type="button" class="rp-x" id="closeDrawer" aria-label="{% trans 'Затвори' %}">×</button>
+        </div>
+        {% if similar %}
+        <div class="rp-dup" role="alert">
+          <b>{% trans "Слична пријава веќе постои" %}</b>
+          „{{ similar.title }}“ · {% blocktrans with d=similar_dist %}на околу {{ d }} м од оваа локација{% endblocktrans %}
+          {% if can_confirm_similar %}
+          <div>{% trans "Ако е истиот проблем, потврди ја постојната пријава наместо да правиш нова." %}</div>
+          <button type="submit" form="confirmSimilarForm" class="rp-confirmbtn">✓ {% trans "Потврди ја постојната пријава" %}</button>
+          {% endif %}
+          <div class="rp-hint" style="margin:8px 0 0">{% trans "Ако е друг проблем, притисни „Испрати пријава“ повторно." %}{% if photo_lost %} {% trans "Фотографијата повторно избери ја." %}{% endif %}</div>
+        </div>
+        <form id="confirmSimilarForm" method="post" action="{% url 'confirm_report' similar.pk %}">{% csrf_token %}</form>
+        {% endif %}
+        <form method="post" id="reportForm" enctype="multipart/form-data" novalidate{% if editing %} action="{% url 'edit_report' editing.pk %}"{% endif %}>
+          {% csrf_token %}
+          {% if dup_confirm %}<input type="hidden" name="confirm_duplicate" value="1">{% endif %}
+          {% for e in form.non_field_errors %}<div class="rp-err">{{ e }}</div>{% endfor %}
+
+          <label for="id_title">{% trans "Наслов" %}</label>
+          <input id="id_title" name="title" type="text" maxlength="120" required value="{{ form.title.value|default_if_none:'' }}">
+          {% for e in form.title.errors %}<div class="rp-err">{{ e }}</div>{% endfor %}
+
+          <label for="place">{% trans "Локација (адреса или место)" %}</label>
+          <div class="locfield">
+            <input id="place" name="place" type="text" maxlength="200" value="{{ form.place.value|default_if_none:'' }}">
+            <button type="button" id="myLoc" class="locbtn" title="{% trans 'Моја локација' %}" aria-label="{% trans 'Моја локација' %}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button>
+          </div>
+          <div class="rp-hint">{% trans "Внеси адреса или кликни на мапата за да ја означиш локацијата." %}</div>
+          {% if editing %}<div class="rp-hint">{% trans "Ако ја преместиш локацијата за повеќе од 150 м, потврдите се бришат." %}</div>{% endif %}
+          <div class="rp-pick" id="pickMsg" role="status"></div>
+          {% for e in form.lat.errors %}<div class="rp-err">{{ e }}</div>{% endfor %}
+          <input type="hidden" id="lat" name="lat" value="{{ form.lat.value|default_if_none:''|unlocalize }}">
+          <input type="hidden" id="lon" name="lon" value="{{ form.lon.value|default_if_none:''|unlocalize }}">
+
+          <label for="id_description">{% trans "Опис (по избор)" %}</label>
+          <textarea id="id_description" name="description">{{ form.description.value|default_if_none:'' }}</textarea>
+
+          <label for="photo">{% trans "Фотографија (по избор)" %}</label>
+          {% if editing and editing.photo %}
+          <div class="rp-curphoto">
+            <img src="{{ editing.photo.url }}" alt="{% trans 'Фотографија од пријавата' %}">
+            <label class="rp-check"><input type="checkbox" name="photo-clear" value="on"> {% trans "Тргни ја сегашната слика" %}</label>
+            <div class="rp-hint" style="margin-top:0">{% trans "Ако прикачиш нова слика, ја заменува сегашната." %}</div>
+          </div>
+          {% endif %}
+          <input id="photo" name="photo" type="file" class="rp-file" accept="image/jpeg,image/png,image/webp">
+          <div class="rp-hint" style="margin-top:0">{% trans "JPG, PNG или WEBP, најмногу 5 MB. Локацијата од сликата (GPS) се брише." %}</div>
+          {% for e in form.photo.errors %}<div class="rp-err">{{ e }}</div>{% endfor %}
+
+          <button class="rp-btn" type="submit">{% if editing %}{% trans "Зачувај ги измените" %}{% else %}{% trans "Испрати пријава" %}{% endif %}</button>
+          {% if editing %}<a class="rp-ghost rp-cancel" href="{% url 'reports' %}">{% trans "Откажи" %}</a>{% endif %}
+        </form>
+      </aside>
+      {% else %}
+      <div class="rp-pop rp-needlogin" id="needLogin" role="alert" hidden>
+        <b>{% trans "За да пријавиш проблем, мора да си најавен." %}</b>
+        <a class="main" href="{% url 'login' %}?next={{ request.path }}">{% trans "Најави се" %}</a>
+        <a class="alt" href="{% url 'signup' %}">{% trans "Регистрирај се" %}</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <form class="rp-filter" method="get">
+      <h2>{% trans "Сите пријави" %}{% if user_filter %} <span class="rp-chip">{% firstof user_filter.get_full_name user_filter.username %} <a href="{% url 'reports' %}" aria-label="{% trans 'Затвори' %}">×</a></span>{% endif %}</h2>
+      <div>
+        <label for="f_status">{% trans "Статус" %}</label>
+        <select id="f_status" name="status" onchange="this.form.submit()">
+          <option value="">{% trans "Сите" %}</option>
+          {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+    </form>
+
+    <div class="rp-list">
+      {% for r in items %}
+      <article class="rp-item" id="r{{ r.id }}">
+        <div class="rp-row"><h3>{{ r.title }}</h3><span class="rp-tags"><span class="rp-tag {{ r.status }}">{{ r.get_status_display }}</span>{% if r.urgency %}<span class="rp-urg {{ r.urgency }}">{% if r.urgency == "high" %}{% trans "Можно итно" %}{% else %}{% trans "Внимание" %}{% endif %}</span>{% endif %}</span></div>
+        {% if r.photo %}<a class="rp-photo" href="{{ r.photo.url }}" target="_blank" rel="noopener"><img src="{{ r.photo.url }}" alt="{% trans 'Фотографија од пријавата' %}" loading="lazy"></a>{% endif %}
+        <div class="rp-meta rp-loc">📍 {% if r.place %}{{ r.place }}{% else %}{{ r.lat|floatformat:"-5" }}, {{ r.lon|floatformat:"-5" }}{% endif %} · <button type="button" class="rp-link js-show" data-id="{{ r.id }}" data-lat="{{ r.lat|unlocalize }}" data-lon="{{ r.lon|unlocalize }}">{% trans "Прикажи на мапата" %}</button></div>
+        {% if r.description %}<p class="rp-desc">{{ r.description|truncatechars:160 }}</p>{% endif %}
+        <div class="rp-meta">{{ r.created_at|ago }}{% if r.edited_at %} · {% trans "изменета" %} {{ r.edited_at|ago }}{% endif %}{% if r.reporter and r.can_manage %} · {% firstof r.reporter.get_full_name r.reporter.username %}{% endif %}</div>
+
+        <div class="rp-row">
+          <span class="rp-count" title="{% trans 'Колку корисници потврдиле дека проблемот постои' %}">✓ {{ t_confirms }}: {{ r.n_confirm }}</span>
+          {% if r.can_confirm %}
+          <form method="post" action="{% url 'confirm_report' r.id %}">{% csrf_token %}<button class="rp-confirmbtn" type="submit">{% trans "И јас го гледам ова" %}</button></form>
+          {% elif r.confirmed_by_me %}
+          <span class="rp-meta">{% trans "Потврдено од тебе" %}</span>
+          {% endif %}
+        </div>
+
+        {% with hist=r.history.all %}
+        {% if hist %}
+        <details class="rp-hist">
+          <summary>{% trans "Историја на статус" %} ({{ hist|length }})</summary>
+          <ol>
+            {% for h in hist %}
+            <li>
+              <span class="rp-tag {{ h.new_status }}">{{ h.get_new_status_display }}</span>
+              <span class="rp-meta">{{ h.created_at|ago }}{% if r.can_manage and h.changed_by %} · {% firstof h.changed_by.get_full_name h.changed_by.username %}{% endif %}</span>
+              {% if h.note %}<div class="rp-note">{{ h.note }}</div>{% endif %}
+            </li>
+            {% endfor %}
+          </ol>
+        </details>
+        {% endif %}
+        {% endwith %}
+
+        {% if r.can_manage %}
+        <form method="post" action="{% url 'set_report_status' r.id %}" class="rp-admin">{% csrf_token %}
+          <label for="st{{ r.id }}">{% trans "Статус" %}</label>
+          <select id="st{{ r.id }}" name="status">
+            {% for value, label in statuses %}<option value="{{ value }}" {% if r.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <input type="text" name="note" maxlength="200" placeholder="{% trans 'Белешка (по избор)' %}" aria-label="{% trans 'Белешка (по избор)' %}">
+          <button class="rp-save" type="submit">{% trans "Зачувај" %}</button>
+        </form>
+        {% if r.photo %}
+        <form method="post" action="{% url 'remove_report_photo' r.id %}" class="js-remove-photo">{% csrf_token %}<button class="rp-ghost" type="submit">{% trans "Тргни ја сликата" %}</button></form>
+        {% endif %}
+        {% endif %}
+        {% if r.can_delete %}
+        <div class="rp-row">
+          <span class="rp-meta">{% if r.is_mine %}{% trans "Твоја пријава" %}{% endif %}</span>
+          <span class="rp-actions">
+            {% if r.can_edit %}<a class="rp-ghost" href="{% url 'reports' %}?edit={{ r.id }}">{% trans "Измени" %}</a>{% endif %}
+            <form method="post" action="{% url 'delete_report' r.id %}" class="js-delete">{% csrf_token %}<button class="rp-del" type="submit">{% trans "Избриши" %}</button></form>
+          </span>
+        </div>
+        {% endif %}
+      </article>
+      {% empty %}
+      <div class="rp-empty">{% trans "Нема пријави за прикажување." %}</div>
+      {% endfor %}
+    </div>
+
+    {% if user.is_superuser %}
+    <div class="rp-adminbar">
+      <a class="rp-adminbtn" href="{% url 'users' %}">{% trans "Корисници" %} →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{{ map_data|json_script:"reports-data" }}
+<script>
+  const L10N = {
+    searching: "{{ t_searching|escapejs }}", notFound: "{{ t_not_found|escapejs }}", needLoc: "{{ t_need_loc|escapejs }}",
+    picked: "{{ t_picked|escapejs }}", error: "{{ t_error|escapejs }}", sure: "{{ t_sure|escapejs }}",
+    mapError: "{{ t_map_error|escapejs }}", noKey: "{{ t_no_key|escapejs }}",
+    myLocation: "{{ t_my_location|escapejs }}",
+    locating: "{{ t_locating|escapejs }}",
+    locNoHttps: "{{ t_loc_nohttps|escapejs }}",
+    locDenied: "{{ t_loc_denied|escapejs }}",
+    locTimeout: "{{ t_loc_timeout|escapejs }}",
+    locUnavailable: "{{ t_loc_unavailable|escapejs }}",
+    locOutside: "{{ t_loc_outside|escapejs }}",
+    photoBig: "{{ t_photo_big|escapejs }}",
+    surePhoto: "{{ t_sure_photo|escapejs }}",
+    confirms: "{{ t_confirms|escapejs }}"
+  };
+  const HAS_KEY = {{ GOOGLE_MAPS_BROWSER_KEY|yesno:"true,false" }};
+  const EDIT_MODE = {{ editing|yesno:"true,false" }};
+  const REPORTS_URL = "{% url 'reports' %}";
+  const PAGE_LANG = "{{ LANG|escapejs }}";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const COLORS = {new: "#c8402f", confirmed: "#e0892f", in_progress: "#1d6ff2"};
+
+  // Се полнат кога ќе се вчита Google Maps (initMap)
+  let map, infoWin, AdvancedMarkerElement, Geocoder;
+  let pick = null;
+  let placeAuto = true;    // адресата се пополнува сама додека корисникот не почне да ја пишува
+  let lookupSeq = 0;
+  const markersById = {};  // id на пријава -> { marker, html } за „Прикажи на мапата“
+
+  const fab = $("fab"), drawer = $("drawer"), needLogin = $("needLogin");
+  const form = $("reportForm");
+  const msg = (t, err) => { const m = $("pickMsg"); if (!m) return; m.textContent = t || ""; m.style.color = err ? "#a32b1d" : "#17653a"; };
+
+  function mapProblem(text) {
+    if ($("mapProblem")) return;
+    const box = document.createElement("div");
+    box.id = "mapProblem";
+    box.className = "rp-msg error";
+    box.setAttribute("role", "alert");
+    box.textContent = text;
+    document.querySelector(".rp-mapbox").before(box);
+  }
+
+  if (!HAS_KEY) mapProblem(L10N.noKey);
+
+  // Google го вика ова ако клучот е одбиен (погрешен клуч или адреса)
+  window.gm_authFailure = () => mapProblem(L10N.mapError);
+
+  // Означување на локација на мапата (кликање или координати од формата)
+  function setPick(lat, lon, noLookup) {
+    if ($("myLoc")) $("myLoc").classList.remove("active");
+    $("lat").value = lat.toFixed(6);
+    $("lon").value = lon.toFixed(6);
+    if (pick) pick.map = null;
+    pick = new AdvancedMarkerElement({ map, position: { lat, lng: lon } });
+    msg(L10N.picked + ": " + lat.toFixed(4) + ", " + lon.toFixed(4));
+    if (!noLookup) fillPlaceFromCoords(lat, lon);
+  }
+
+  // Од избраната точка (клик на мапата или „Моја локација“) ја пополнува адресата во полето за локација,
+  // освен ако корисникот веќе сам ја пишува. Ако не успее, пријавата останува без адреса (се покажуваат координати).
+  async function fillPlaceFromCoords(lat, lon) {
+    if (!Geocoder || !$("place")) return;
+
+    const seq = ++lookupSeq;
+
+    try {
+      const res = await new Geocoder().geocode({ location: { lat, lng: lon }, language: PAGE_LANG });
+
+      if (seq !== lookupSeq) return;   // во меѓувреме е избрана друга точка
+
+      const list = res.results || [];
+      const best = list.find(r => !(r.types || []).includes("plus_code")) || list[0];
+
+      if (!best || !best.formatted_address) return;
+      if (!placeAuto && $("place").value.trim()) return;
+
+      $("place").value = best.formatted_address.replace(/,\s*(North Macedonia|Macedonia|Северна Македонија|Македонија)$/, "");
+      placeAuto = true;
+    } catch (e) {
+      /* без адреса: серверот ќе прикаже координати */
+    }
+  }
+
+  function drawReports() {
+    JSON.parse($("reports-data").textContent).forEach(r => {
+      const el = document.createElement("div");
+      el.style.cssText =
+        "width:20px;height:20px;border-radius:50%;border:2px solid #fff;" +
+        "box-shadow:0 1px 5px rgba(0,0,0,.4);background:" + (COLORS[r.status_code] || "#c8402f") + ";";
+
+      const m = new AdvancedMarkerElement({ map, position: { lat: r.lat, lng: r.lon }, content: el, title: r.title });
+
+      const html = "<b>" + esc(r.title) + "</b><br>" + esc(r.status) +
+        (r.place ? "<br>" + esc(r.place) : "") + "<br><small>" + esc(r.ago) + " · ✓ " + esc(L10N.confirms) + ": " + r.confirmations + "</small>" +
+        (r.photo ? '<br><img src="' + esc(r.photo) + '" alt="" style="max-width:220px;max-height:160px;border-radius:8px;margin-top:6px">' : "");
+
+      m.addListener("click", () => {
+        infoWin.setContent(html);
+        infoWin.open({ map, anchor: m });
+      });
+
+      markersById[r.id] = { marker: m, html };
+    });
+  }
+
+  // „Прикажи на мапата“ на картичка: оди до пријавата и го отвора балончето
+  document.querySelectorAll(".js-show").forEach(b => b.addEventListener("click", () => {
+    if (!map) return;
+
+    const box = document.querySelector(".rp-mapbox");
+    if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    map.panTo({ lat: parseFloat(b.dataset.lat), lng: parseFloat(b.dataset.lon) });
+    map.setZoom(16);
+
+    const m = markersById[b.dataset.id];
+    if (m) {
+      infoWin.setContent(m.html);
+      infoWin.open({ map, anchor: m.marker });
+    }
+  }));
+
+  // ---------- Моја локација (GPS на уредот; бара HTTPS или localhost) ----------
+  function getMyLocation() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation || !window.isSecureContext) {
+        reject({ code: 0 });
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        err => reject(err),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+  }
+
+  function inMacedonia(p) {
+    return p.lat >= 40.8 && p.lat <= 42.4 && p.lon >= 20.4 && p.lon <= 23.1;
+  }
+
+  function locationErrorText(err, d) {
+    if (!err || err.code === 0) return d.locNoHttps;
+    if (err.code === 1) return d.locDenied;
+    if (err.code === 3) return d.locTimeout;
+    return d.locUnavailable;
+  }
+
+  window.initMap = async function () {
+    try {
+      const [maps, marker, geocoding] = await Promise.all([
+        google.maps.importLibrary("maps"),
+        google.maps.importLibrary("marker"),
+        google.maps.importLibrary("geocoding")
+      ]);
+
+      AdvancedMarkerElement = marker.AdvancedMarkerElement;
+      Geocoder = geocoding.Geocoder;
+
+      map = new maps.Map($("map"), {
+        center: { lat: 41.6, lng: 21.7 },
+        zoom: 8,
+        mapId: "DEMO_MAP_ID",
+        streetViewControl: false,
+        mapTypeControl: false,
+        fullscreenControl: false
+      });
+
+      map.fitBounds({ south: 40.85, west: 20.4, north: 42.4, east: 23.05 });
+
+      infoWin = new maps.InfoWindow();
+
+      drawReports();
+
+      if (form) {
+        if ($("lat").value && $("lon").value) setPick(parseFloat($("lat").value), parseFloat($("lon").value), true);
+        map.addListener("click", e => { if (!drawer.hidden) setPick(e.latLng.lat(), e.latLng.lng()); });
+      }
+    } catch (e) {
+      mapProblem(L10N.mapError);
+    }
+  };
+
+  if ($("myLoc")) {
+    $("myLoc").addEventListener("click", async () => {
+      if (!map) return;
+
+      const btn = $("myLoc");
+
+      btn.disabled = true;
+      btn.classList.add("loading");
+      msg(L10N.locating);
+
+      try {
+        const p = await getMyLocation();
+
+        if (!inMacedonia(p)) {
+          msg(L10N.locOutside, true);
+          return;
+        }
+
+        setPick(p.lat, p.lon);
+        btn.classList.add("active");
+        map.panTo({ lat: p.lat, lng: p.lon });
+        map.setZoom(15);
+
+      } catch (err) {
+        msg(locationErrorText(err, L10N), true);
+
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("loading");
+      }
+    });
+  }
+
+  document.querySelectorAll(".js-delete").forEach(f => f.addEventListener("submit", ev => { if (!confirm(L10N.sure)) ev.preventDefault(); }));
+  document.querySelectorAll(".js-remove-photo").forEach(f => f.addEventListener("submit", ev => { if (!confirm(L10N.surePhoto)) ev.preventDefault(); }));
+
+  // брза проверка на големина пред испраќање (серверот пак проверува)
+  if ($("photo")) {
+    $("photo").addEventListener("change", () => {
+      const f = $("photo").files[0];
+      if (f && f.size > 5 * 1024 * 1024) { msg(L10N.photoBig, true); $("photo").value = ""; }
+    });
+  }
+
+  // копче „Пријави проблем“: гостинот добива порака, најавениот го отвора панелот
+  const panel = drawer || needLogin;
+  const toggle = open => { panel.hidden = !open; fab.setAttribute("aria-expanded", open ? "true" : "false"); };
+  // при измена, затворање/откажување враќа на чиста страница (за „+ Пријави проблем“ да не остане во режим на измена)
+  const leaveEdit = () => { location.href = REPORTS_URL; };
+  fab.addEventListener("click", () => { if (EDIT_MODE) leaveEdit(); else toggle(panel.hidden); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) { if (EDIT_MODE) leaveEdit(); else toggle(false); } });
+  if ($("closeDrawer")) $("closeDrawer").addEventListener("click", () => { if (EDIT_MODE) leaveEdit(); else toggle(false); });
+  if (drawer && !drawer.hidden) fab.setAttribute("aria-expanded", "true");
+
+  if (form) {
+    $("place").addEventListener("input", () => {
+      placeAuto = false;   // корисникот сам ја пишува адресата: не ја пребришувај автоматски
+      if ($("myLoc")) $("myLoc").classList.remove("active");
+      $("lat").value = ""; $("lon").value = "";
+      if (pick) { pick.map = null; pick = null; }
+      msg("");
+    });
+
+    form.addEventListener("submit", async ev => {
+      if ($("lat").value && $("lon").value) return;
+      ev.preventDefault();
+      const place = $("place").value.trim();
+      if (!place) { msg(L10N.needLoc, true); return; }
+      if (!Geocoder) { msg(L10N.mapError, true); return; }
+      msg(L10N.searching);
+      try {
+        const res = await new Geocoder().geocode({
+          address: place,
+          region: "MK",
+          componentRestrictions: { country: "MK" }
+        });
+        const r = res.results && res.results[0];
+        if (!r) { msg(L10N.notFound, true); return; }
+        $("lat").value = r.geometry.location.lat().toFixed(6);
+        $("lon").value = r.geometry.location.lng().toFixed(6);
+        form.submit();
+      } catch (e) {
+        msg(e && e.code === "ZERO_RESULTS" ? L10N.notFound : L10N.error, true);
+      }
+    });
+  }
+</script>
+{% if GOOGLE_MAPS_BROWSER_KEY %}
+<script async src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_BROWSER_KEY|urlencode }}&amp;loading=async&amp;language={{ LANG }}&amp;region=MK&amp;v=weekly&amp;callback=initMap"></script>
+{% endif %}
+{% endblock %}

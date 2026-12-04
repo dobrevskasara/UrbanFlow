@@ -1,0 +1,116 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block head %}
+<style>
+  .us { background: #f3f7fa; min-height: calc(100vh - 56px); padding: 32px 24px 64px; color: #10252d; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  .us * { box-sizing: border-box; }
+  .us-wrap { max-width: 1100px; margin: 0 auto; }
+  .us h1 { margin: 0 0 6px; font-size: clamp(28px, 3vw, 36px); font-weight: 800; letter-spacing: -.02em; }
+  .us-back { display: inline-block; margin-bottom: 14px; color: #1558c4; font-weight: 700; text-decoration: none; }
+  .us-msg { border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 15px; background: #e6f6ec; color: #17653a; }
+  .us-msg.error { background: #fdecec; color: #a32b1d; }
+  .us-stats { display: flex; gap: 14px; flex-wrap: wrap; margin: 18px 0 22px; }
+  .us-stat { background: #fff; border: 1px solid #e3ebf0; border-radius: 16px; padding: 14px 22px; min-width: 170px; }
+  .us-stat b { display: block; font-size: 28px; font-weight: 800; }
+  .us-stat span { color: #4b636b; font-size: 14px; }
+  .us-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .us-bar input, .us-bar select { height: 46px; padding: 0 14px; border: 1px solid #c5d2d9; border-radius: 12px; font-size: 15px; font-family: inherit; background: #fff; color: #10252d; }
+  .us-bar input { flex: 1; min-width: 220px; }
+  .us-bar input:focus, .us-bar select:focus { outline: 3px solid rgba(29,111,242,.35); border-color: #1d6ff2; }
+  .us-bar button { height: 46px; padding: 0 22px; border: 0; border-radius: 12px; background: #1d6ff2; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .us-card { background: #fff; border: 1px solid #e3ebf0; border-radius: 18px; box-shadow: 0 10px 30px rgba(11,42,61,.08); overflow-x: auto; }
+  .us table { width: 100%; border-collapse: collapse; min-width: 820px; }
+  .us th { text-align: left; font-size: 13px; color: #4b636b; font-weight: 700; padding: 14px 18px; background: #f8fbfd; border-bottom: 1px solid #e3ebf0; }
+  .us td { padding: 14px 18px; border-bottom: 1px solid #eef3f6; font-size: 15px; vertical-align: middle; }
+  .us tr:last-child td { border-bottom: 0; }
+  .us-person { display: flex; align-items: center; gap: 12px; }
+  .us-av { width: 38px; height: 38px; border-radius: 50%; background: #1d6ff2; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; flex: none; }
+  .us-av img { width: 100%; height: 100%; object-fit: cover; }
+  .us-name { font-weight: 700; }
+  .us-sub { color: #4b636b; font-size: 13px; }
+  .us-num { font-weight: 800; font-size: 18px; text-align: center; }
+  .us-num a { color: #1558c4; text-decoration: none; }
+  .us-num a:hover { text-decoration: underline; }
+  .us-zero { color: #8aa0aa; }
+  .us-role { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #eef3f6; color: #3d5560; }
+  .us-role.admin { background: #fdeccf; color: #a15c07; }
+  .us-role.moderator { background: #e7f0fb; color: #1558c4; }
+  .us-roleform select { height: 34px; padding: 0 10px; border: 1.5px solid #c5d2d9; border-radius: 10px; font-size: 13px; font-family: inherit; background: #fff; color: #10252d; }
+  .us-roleform { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .us-roleform { margin: 8px 0 0; }
+  .us-rolebtn { height: 34px; padding: 0 14px; border: 1.5px solid #1d6ff2; border-radius: 10px; background: #fff; color: #1558c4; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .us-rolebtn:hover { background: #eef4ff; }
+  .us-rolebtn.off { border-color: #c8402f; color: #b42318; }
+  .us-rolebtn.off:hover { background: #fdecec; }
+  .us-empty { padding: 32px; text-align: center; color: #4b636b; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% trans "Дали сигурно сакаш да ја промениш улогата на овој корисник?" as t_role_sure %}
+<div class="us">
+  <div class="us-wrap">
+    <a class="us-back" href="{% url 'reports' %}">← {% trans "Назад кон пријавите" %}</a>
+    <h1>{% trans "Корисници" %}</h1>
+
+    {% for m in messages %}<div class="us-msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+
+    <div class="us-stats">
+      <div class="us-stat"><b>{{ total_users }}</b><span>{% trans "Корисници" %}</span></div>
+      <div class="us-stat"><b>{{ total_reports }}</b><span>{% trans "Пријави" %}</span></div>
+    </div>
+
+    <form class="us-bar" method="get">
+      <input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Пребарај по име, корисничко име или е-пошта' %}" aria-label="{% trans 'Пребарај' %}">
+      <select name="sort" aria-label="{% trans 'Подреди по' %}" onchange="this.form.submit()">
+        <option value="reports" {% if sort == "reports" %}selected{% endif %}>{% trans "Најмногу пријави" %}</option>
+        <option value="name" {% if sort == "name" %}selected{% endif %}>{% trans "Име" %}</option>
+        <option value="joined" {% if sort == "joined" %}selected{% endif %}>{% trans "Најнови" %}</option>
+      </select>
+      <button type="submit">{% trans "Пребарај" %}</button>
+    </form>
+
+    <div class="us-card">
+      {% if people %}
+      <table>
+        <thead><tr>
+          <th>{% trans "Корисник" %}</th><th>{% trans "Е-пошта" %}</th><th>{% trans "Член од" %}</th>
+          <th style="text-align:center">{% trans "Пријави" %}</th><th style="text-align:center">{% trans "Активни" %}</th><th>{% trans "Улога" %}</th>
+        </tr></thead>
+        <tbody>
+        {% for p in people %}
+          <tr>
+            <td><div class="us-person">
+              <span class="us-av">{% if p.profile.photo %}<img src="{{ p.profile.photo.url }}" alt="">{% else %}{{ p.get_full_name|default:p.username|slice:":1"|upper }}{% endif %}</span>
+              <span><span class="us-name">{% firstof p.get_full_name p.username %}</span><br><span class="us-sub">@{{ p.username }}</span></span>
+            </div></td>
+            <td>{{ p.email|default:"—" }}</td>
+            <td>{{ p.date_joined|date:"d.m.Y" }}</td>
+            <td class="us-num">{% if p.n_reports %}<a href="{% url 'reports' %}?user={{ p.id }}">{{ p.n_reports }}</a>{% else %}<span class="us-zero">0</span>{% endif %}</td>
+            <td class="us-num">{% if p.n_active %}{{ p.n_active }}{% else %}<span class="us-zero">0</span>{% endif %}</td>
+            <td>
+              <span class="us-role {{ p.role }}">{% if p.role == "admin" %}{% trans "Администратор" %}{% elif p.role == "moderator" %}{% trans "Модератор" %}{% else %}{% trans "Корисник" %}{% endif %}</span>
+              {% if user.is_superuser and p.pk != user.pk %}
+                <form method="post" action="{% url 'set_role' p.pk %}" class="us-roleform" onsubmit="return confirm('{{ t_role_sure|escapejs }}')">{% csrf_token %}
+                  <select name="role" aria-label="{% trans 'Улога' %}">
+                    <option value="user" {% if p.role == "user" %}selected{% endif %}>{% trans "Корисник" %}</option>
+                    <option value="moderator" {% if p.role == "moderator" %}selected{% endif %}>{% trans "Модератор" %}</option>
+                    <option value="admin" {% if p.role == "admin" %}selected{% endif %}>{% trans "Администратор" %}</option>
+                  </select>
+                  <button type="submit" class="us-rolebtn">{% trans "Зачувај" %}</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="us-empty">{% trans "Нема корисници." %}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

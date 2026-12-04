@@ -1,0 +1,2475 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+{% get_current_language as LANG %}
+
+{% trans "Пребарувам…" as t_searching %}
+{% trans "Внеси ги почетната и крајната локација." as t_enter_locations %}
+{% trans "Барам локации…" as t_search_locations %}
+{% trans "Пресметувам рута…" as t_calculating %}
+{% trans "Не е пронајдено:" as t_not_found %}
+{% trans "Не е пронајдена рута меѓу овие две локации." as t_no_route %}
+{% trans "Настана грешка при пребарувањето. Обиди се повторно." as t_error %}
+{% trans "Барам паркинзи кај дестинацијата…" as t_search_parking %}
+{% trans "Услугата за паркинзи не одговара." as t_parking_error %}
+{% trans "Обиди се повторно" as t_retry %}
+{% trans "Нема пронајдени паркинзи во овој радиус." as t_no_parking %}
+{% trans "Паркинг" as t_parking %}
+{% trans "од дестинацијата" as t_from_destination %}
+{% trans "Проценето време на патување" as t_estimated_time %}
+{% trans "Слободно" as t_free_flow %}
+{% trans "Побавно" as t_slow %}
+{% trans "Застој" as t_congestion %}
+{% trans "Сега" as t_now %}
+{% trans "мин" as t_min %}
+{% trans "ч" as t_hour %}
+{% trans "м" as t_m %}
+{% trans "км" as t_km %}
+{% trans "Ако тргнеш сега: околу +" as t_if_now %}
+{% trans "од времето без сообраќај." as t_extra_time %}
+{% trans "Ако тргнеш сега: нема очекувано задржување." as t_no_delay %}
+{% trans "Сообраќај на рутата" as t_legend_title %}
+{% trans "Google Maps не може да се вчита. Провери го клучот и обиди се повторно." as t_map_error %}
+{% trans "Недостасува клуч за Google Maps (GOOGLE_MAPS_BROWSER_KEY во .env)." as t_no_key %}
+{% trans "Моја локација" as t_my_location %}
+{% trans "Определувам локација…" as t_locating %}
+{% trans "Локацијата не е достапна на оваа врска (потребен е HTTPS)." as t_loc_nohttps %}
+{% trans "Дозволата за локација е одбиена. Дозволи ја во поставките на прелистувачот." as t_loc_denied %}
+{% trans "Определувањето на локацијата трае предолго. Обиди се повторно." as t_loc_timeout %}
+{% trans "Локацијата не може да се определи." as t_loc_unavailable %}
+{% trans "Твојата локација е надвор од Македонија." as t_loc_outside %}
+{% trans "Совет за тргнување" as t_advice_title %}
+{% trans "Сообраќајот е слободен." as t_advice_free %}
+{% trans "Има благо забавување на рутата." as t_advice_mild %}
+{% trans "Има засилен сообраќај на рутата." as t_advice_heavy %}
+{% trans "Има голем метеж на рутата." as t_advice_jam %}
+{% trans "Најдобро е да тргнеш сега." as t_advice_now %}
+{% trans "Ако тргнеш за {m} мин, патувањето трае {best} наместо {now}, односно {save} мин пократко." as t_advice_later %}
+{% trans "Се очекува гужвата да опаѓа." as t_advice_down %}
+{% trans "Се очекува гужвата да расте." as t_advice_up %}
+{% trans "На рутата има 1 активна пријава на проблем, внимавај." as t_advice_rep1 %}
+{% trans "На рутата има {n} активни пријави на проблеми, внимавај." as t_advice_repn %}
+{% trans "Совет според Google сообраќајот и пријавите од корисници." as t_advice_note %}
+{% trans "Пријавени проблеми на рутата:" as t_route_reports %}
+{% trans "Избери рута" as t_choose_route %}
+{% trans "Рута" as t_route_word %}
+{% trans "АБВ" as t_route_letters %}
+{% trans "најбрза" as t_fastest %}
+{% trans "Нема пријавени проблеми на оваа рута." as t_no_route_reports %}
+{% trans "Камера" as t_camera %}
+{% trans "Камери на рутата:" as t_route_cameras %}
+{% trans "Отвори на сајтот на ЈПДП" as t_open_cam_page %}
+{% trans "Сликата од камерата моментално не е достапна." as t_cam_unavailable %}
+{#{% trans "Извор: Јавно претпријатие за државни патишта" as t_cam_source %}#}
+{% trans "Времето на рутата" as t_wx_title %}
+{% trans "Почеток" as t_wx_start %}
+{% trans "Крај" as t_wx_end %}
+{% trans "врнежи {p}" as t_wx_precip %}
+{#{% trans "Податоци за времето:" as t_wx_source %}#}
+{% trans "Ведро" as t_sky_clear %}
+{% trans "Делумно облачно" as t_sky_partly %}
+{% trans "Облачно" as t_sky_cloudy %}
+{% trans "Магла" as t_sky_fog %}
+{% trans "Ситен дожд" as t_sky_drizzle %}
+{% trans "Дожд" as t_sky_rain %}
+{% trans "Снег" as t_sky_snow %}
+{% trans "Грмотевици" as t_sky_storm %}
+{% trans "Се очекуваат грмотевици на рутата. Ако можеш, одложи го патувањето." as t_adv_storm %}
+{% trans "Се очекува поледица или лизгав коловоз. Вози бавно и со соодветна опрема." as t_adv_ice %}
+{% trans "Се очекува снег на рутата. Провери ја опремата и вози бавно." as t_adv_snow %}
+{% trans "Се очекува магла на рутата. Намали ја брзината и вклучи ги светлата." as t_adv_fog %}
+{% trans "Се очекува дожд на рутата. Зголеми го растојанието и намали ја брзината." as t_adv_rain %}
+{% trans "Се очекува силен ветер на рутата. Внимавај на отворени делници и мостови." as t_adv_wind %}
+{% trans "Ако тргнеш за {m} мин, временските услови на рутата се подобруваат." as t_adv_wx_better %}
+{% trans "Совет според Google сообраќајот, пријавите од корисници и временската прогноза." as t_advice_note_wx %}
+{% trans "Слика од камерата, се освежува на секои 30 секунди." as t_cam_live %}
+{% trans "Гледај во живо" as t_watch_live %}
+{% trans "Се вчитува видеото…" as t_video_loading %}
+{% trans "Видеото не може да се прикаже овде." as t_video_failed %}
+{% trans "Причина:" as t_reason_label %}
+{% trans "стримот не постои под ова име (HTTP 404)." as t_reason_404 %}
+{% trans "серверот врати грешка (HTTP {code})." as t_reason_http %}
+{% trans "серверот не одговара (истече времето)." as t_reason_timeout %}
+{% trans "мрежна грешка: серверот е недостапен или не дозволува прикажување на овој сајт (CORS)." as t_reason_network %}
+{% trans "одговорот не е валиден видео-стрим." as t_reason_invalid %}
+{% trans "прелистувачот не може да го пушти видеото." as t_reason_browser %}
+{% trans "прелистувачот не поддржува HLS." as t_reason_nohls %}
+{% trans "плеерот не може да се вчита (провери ја врската)." as t_reason_lib %}
+{% trans "непозната грешка" as t_reason_other %}
+{% trans "Поледица" as t_kind_ice %}
+{% trans "Силен ветер" as t_kind_wind %}
+{% trans "Без опасни услови на рутата." as t_wx_head_safe %}
+{% trans "Температура од {tmin}° до {tmax}°." as t_wx_head_temp %}
+{% trans "Температура околу {t}°." as t_wx_head_temp_one %}
+{% trans "{what} на околу {km} км, околу {time}." as t_wx_head_one %}
+{% trans "{what} од {from} до {to} км, околу {time}." as t_wx_head_range %}
+{% trans "Потоа времето се смирува." as t_wx_head_then %}
+{% trans "Најлошо: {what}, околу {km} км" as t_wx_worst %}
+{% trans "Затвори" as t_wx_close %}
+{% trans "Отвори ја прогнозата за времето по рутата" as t_wx_open %}
+{% trans "Врнежи до {p}" as t_wx_chip_pop %}
+{% trans "Ветар до {v} км/ч" as t_wx_chip_wind %}
+{% trans "Дел од патот по мрак" as t_wx_chip_dark %}
+{% trans "Веројатност за врнежи по рутата" as t_wx_bars_cap %}
+{% trans "{km} км од почетокот · {d} м од рутата" as t_report_meta %}
+{% trans "Потврди од корисници" as t_confirms %}
+{% trans "Проценката за тргнување подоцна е за рута А." as t_estimate_note %}
+
+<style>
+  :root {
+    --trip-teal: #0f6e8c;
+    --trip-ink: #10252d;
+    --trip-muted: #60747b;
+    --trip-line: #e2eaed;
+    --trip-bg: #f3f7f8;
+  }
+
+  #wrap {
+    display: flex;
+    height: calc(100vh - 76px);
+    min-height: 600px;
+    background: var(--trip-bg);
+    overflow: hidden;
+  }
+
+  #side {
+    width: 390px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    padding: 26px 24px;
+    background: #fff;
+    border-right: 1px solid var(--trip-line);
+    color: var(--trip-ink);
+    box-shadow: 5px 0 20px rgba(16, 37, 45, .04);
+    z-index: 500;
+  }
+
+  #map {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: #e9f0f2;
+  }
+
+  .trip-heading {
+    margin-bottom: 24px;
+  }
+
+  .trip-heading h2 {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+    margin: 0 0 7px;
+    color: var(--trip-ink);
+  }
+
+  .trip-heading p {
+    color: var(--trip-muted);
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  #side label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #526970;
+    margin-bottom: 7px;
+  }
+
+  #side .form-control,
+  #side .form-select {
+    min-height: 46px;
+    border: 1px solid var(--trip-line);
+    border-radius: 11px;
+    font-size: 14px;
+    padding: 10px 13px;
+    box-shadow: none;
+    margin-bottom: 17px;
+  }
+
+  #side .form-control:focus,
+  #side .form-select:focus {
+    border-color: var(--trip-teal);
+    box-shadow: 0 0 0 3px rgba(15, 110, 140, .11);
+  }
+
+  #go {
+    min-height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--trip-teal);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .1px;
+    box-shadow: 0 5px 13px rgba(15, 110, 140, .18);
+    transition: .2s ease;
+  }
+
+  #go:hover {
+    background: #0c5a73;
+    transform: translateY(-1px);
+    box-shadow: 0 7px 17px rgba(15, 110, 140, .23);
+  }
+
+  #go:disabled {
+    opacity: .65;
+    transform: none;
+    cursor: wait;
+  }
+
+  .card-box {
+    border: 1px solid var(--trip-line);
+    border-radius: 15px;
+    padding: 17px;
+    margin-top: 17px;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(16, 37, 45, .035);
+  }
+
+  .big {
+    font-size: 35px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1px;
+    color: var(--trip-ink);
+    margin: 5px 0;
+  }
+
+  .sec-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 25px 0 10px;
+    color: var(--trip-ink);
+  }
+
+  .prow {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 10px;
+    border-top: 1px solid var(--trip-line);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background .15s ease;
+  }
+
+  .prow:hover {
+    background: #f1f8fa;
+  }
+
+  .prow small {
+    color: var(--trip-muted);
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+  }
+
+  .prow .d {
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 700;
+    color: var(--trip-teal);
+  }
+
+  .note {
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--trip-muted);
+  }
+
+  .err {
+    color: #b42318;
+  }
+
+  #msg {
+    padding: 8px 2px;
+    min-height: 10px;
+  }
+
+  #parkingBox {
+    margin-top: 10px;
+  }
+
+  #estCard .badge {
+    border-radius: 20px;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 900px) {
+    #side {
+      width: 340px;
+      padding: 22px 18px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    #wrap {
+      flex-direction: column;
+      height: auto;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    #side {
+      width: 100%;
+      max-height: none;
+      overflow: visible;
+      border-right: 0;
+      border-bottom: 1px solid var(--trip-line);
+      padding: 22px 18px;
+    }
+
+    #map {
+      height: 58vh;
+      min-height: 360px;
+      flex: none;
+    }
+
+    .trip-heading h2 {
+      font-size: 23px;
+    }
+  }
+  /* поле со копче „Моја локација“ внатре */
+  .locfield { position: relative; --h: 46px; }
+  .locfield.sm { --h: 38px; }
+  .locfield input { padding-right: 50px !important; }
+  .locbtn { position: absolute; right: 6px; top: calc((var(--h) - 34px) / 2); width: 34px; height: 34px;
+            border: 0; border-radius: 50%; background: transparent; color: #0f6e8c; display: grid; place-items: center;
+            cursor: pointer; padding: 0; transition: background .18s, color .18s, transform .18s; }
+  .locbtn:hover { background: rgba(15, 110, 140, .13); transform: scale(1.1); }
+  .locbtn:focus-visible { outline: 2px solid #0f6e8c; outline-offset: 2px; }
+  .locbtn:disabled { cursor: wait; transform: none; }
+  .locbtn.loading { animation: locpulse 1.2s ease-out infinite; }
+  .locbtn.loading svg { animation: locspin 1.8s linear infinite; }
+  .locbtn.active { background: #0f6e8c; color: #fff; }
+  .locfield input.is-myloc { color: #0f6e8c; font-weight: 700; background: #eef7fa; }
+  .mehere { width: 18px; height: 18px; border-radius: 50%; background: #1d6ff2; border: 3px solid #fff;
+            animation: mehere 1.8s ease-out infinite; }
+  @keyframes locpulse { 0% { box-shadow: 0 0 0 0 rgba(15, 110, 140, .45); } 100% { box-shadow: 0 0 0 13px rgba(15, 110, 140, 0); } }
+  @keyframes locspin { to { transform: rotate(360deg); } }
+  @keyframes mehere { 0% { box-shadow: 0 0 0 0 rgba(29, 111, 242, .5); } 100% { box-shadow: 0 0 0 22px rgba(29, 111, 242, 0); } }
+  @media (prefers-reduced-motion: reduce) { .locbtn.loading, .locbtn.loading svg, .mehere { animation: none; } }
+  .advice-box { margin-top: 12px; padding: 11px 13px; border-radius: 11px; background: #eef7fa; border-left: 4px solid #0f6e8c; font-size: 13px; }
+  .advice-box .advice-title { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #0f6e8c; margin-bottom: 4px; }
+  .advice-box ul { margin: 0; padding-left: 18px; }
+  .advice-box li { margin: 2px 0; }
+  .advice-box .advice-note { margin-top: 6px; font-size: 11px; color: #5b6b73; }
+
+  /* избор меѓу рути */
+  .rchoice { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 9px 12px; border: 1.5px solid #dce5e8; border-radius: 12px; background: #fff; color: #10252d; font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+  .rchoice:hover { background: #f3f9fb; }
+  .rchoice.on { border-color: #0f6e8c; background: #eef7fa; box-shadow: 0 0 0 2px rgba(15,110,140,.15); }
+  .rletter { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #0f6e8c; color: #fff; font-weight: 800; font-size: 13px; }
+  .rchoice:not(.on) .rletter { background: #7f95a0; }
+  .rmain { flex: 1; min-width: 0; }
+  .rtag { font-size: 12px; color: #4b636b; }
+  .rwarn { flex: none; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .rwarn.has { background: #fde3df; color: #a32b1d; }
+  .rwarn.none { background: #e6f6ec; color: #17653a; }
+
+  /* пријави на избраната рута */
+  .rr-box { margin-top: 12px; padding: 10px 12px; border-radius: 11px; background: #fff7f6; border: 1px solid #f3d3cf; }
+  .rr-box > b { display: block; margin-bottom: 6px; color: #a32b1d; font-size: 13.5px; }
+  .rr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .rr-item { display: block; width: 100%; padding: 7px 10px; border: 0; border-left: 4px solid #8aa0aa; border-radius: 8px; background: #fff; font: inherit; text-align: left; cursor: pointer; }
+  .rr-item:hover { background: #f8fbfd; }
+  .rr-item.high { border-left-color: #c8402f; }
+  .rr-item.medium { border-left-color: #e0892f; }
+  .rr-title { display: block; font-weight: 700; font-size: 13.5px; }
+  .rr-meta { display: block; font-size: 12px; color: #4b636b; }
+  .rr-none { margin-top: 12px; padding: 9px 12px; border-radius: 11px; background: #e6f6ec; color: #17653a; font-size: 13px; }
+
+  /* камери на избраната рута */
+  .cam-box { margin-top: 12px; padding: 10px 12px; border-radius: 11px; background: #eef7fa; border: 1px solid #cfe3ea; }
+  .cam-box > b { display: block; margin-bottom: 6px; color: #0f6e8c; font-size: 13.5px; }
+  .cam-pin { transition: transform .15s ease, box-shadow .15s ease; }
+  .cam-pin.on-route { transform: scale(1.18); box-shadow: 0 0 0 3px #fff, 0 0 0 6px #e8590c, 0 2px 6px rgba(0, 0, 0, .45); }   /* камера на избраната рута */
+  .cam-dirs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cam-dir { padding: 3px 10px; border: 1px solid #0f6e8c; border-radius: 999px; background: #fff; color: #0f6e8c; font: inherit; font-size: 12px; cursor: pointer; }
+  .cam-dir:hover { background: #e6f2f6; }
+  .cam-dir[aria-pressed="true"] { background: #0f6e8c; color: #fff; }
+  .cam-dir:focus-visible { outline: 3px solid #0f6e8c; outline-offset: 2px; }
+  .cam-player { margin-top: 6px; }
+  .cam-url { display: block; margin-top: 4px; font-size: 11px; color: #41545c; word-break: break-all; user-select: all; }
+  .cam-play { width: 100%; padding: 7px 10px; border: 0; border-radius: 8px; background: #0f6e8c; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .cam-play:hover { background: #0b5a73; }
+  .cam-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; }
+  .cam-thumb { display: block; width: 100%; max-height: 150px; object-fit: cover; margin-top: 6px; border-radius: 6px; background: #eef3f5; }
+  .cam-pin { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #0f6e8c;
+             border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); font-size: 15px; line-height: 1; cursor: pointer; }
+
+  /* временска прогноза по рутата: лента, жива позадина, реченица */
+  .weather-box { position: relative; overflow: hidden; margin-top: 12px; border-radius: 14px; color: #fff;
+                 box-shadow: 0 6px 18px rgba(16, 37, 45, .18); background: linear-gradient(160deg, #1f5f8b, #2f6f99); }
+  .wx-scene.wx-clear.wx-day { background: linear-gradient(160deg, #12507a, #2a6c9c); }
+  .wx-scene.wx-partly.wx-day { background: linear-gradient(160deg, #1f5f86, #4a6f8c); }
+  .wx-scene.wx-clear.wx-night, .wx-scene.wx-partly.wx-night { background: linear-gradient(160deg, #0a1a33, #1a3558); }
+  .wx-scene.wx-cloudy { background: linear-gradient(160deg, #34495a, #54697a); }
+  .wx-scene.wx-rain { background: linear-gradient(160deg, #1d3344, #365a73); }
+  .wx-scene.wx-storm { background: linear-gradient(160deg, #141425, #35294f); }
+  .wx-scene.wx-snow { background: linear-gradient(160deg, #3b5163, #5f7789); }
+  .wx-scene.wx-fog { background: linear-gradient(160deg, #424f58, #66747d); }
+  .wx-scene.wx-ice { background: linear-gradient(160deg, #0f3248, #25607e); }
+  .wx-scene.wx-wind { background: linear-gradient(160deg, #164c54, #2f777c); }
+  .wx-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .wx-fx i { position: absolute; display: block; will-change: transform, opacity; }
+  .wx-fx .drop { top: -10%; width: 1.5px; height: 16px; background: linear-gradient(transparent, rgba(190, 220, 255, .85)); animation: wxfall linear infinite; }
+  .wx-fx .drop.ice { background: linear-gradient(transparent, rgba(215, 242, 255, .95)); }
+  .wx-fx .flake { top: -6%; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .9); animation: wxsnow linear infinite; }
+  .wx-fx .fogbank { left: -30%; width: 160%; height: 64px; border-radius: 50%; background: rgba(255, 255, 255, .15); filter: blur(14px); animation: wxdrift ease-in-out infinite alternate; }
+  .wx-fx .streak { left: -20%; width: 64px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .5); animation: wxstreak linear infinite; }
+  .wx-fx .sun { top: -60px; right: -50px; width: 130px; height: 130px; border-radius: 50%;   /* слаб сјај во аголот: белиот текст останува читлив (контраст >= 4.5) */
+                background: radial-gradient(circle, rgba(255, 226, 120, .42) 0 28%, rgba(255, 200, 80, 0) 70%); animation: wxpulse 4s ease-in-out infinite; }
+  .wx-fx .star { width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: wxtwinkle ease-in-out infinite; }
+  .wx-fx .cloud { width: 96px; height: 28px; border-radius: 28px; background: rgba(255, 255, 255, .2); filter: blur(5px); animation: wxcloud linear infinite; }
+  .wx-fx .flash { inset: 0; background: rgba(255, 255, 255, .5); opacity: 0; animation: wxflash 7s infinite; }   /* најмногу 2 блеска на 7 сек. (безбедно за фоточувствителни) */
+  @keyframes wxfall { to { transform: translateY(360px); } }
+  @keyframes wxsnow { 0% { transform: translate(0, 0); } 50% { transform: translate(14px, 170px); } 100% { transform: translate(-6px, 360px); } }
+  @keyframes wxdrift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+  @keyframes wxstreak { to { transform: translateX(560px); } }
+  @keyframes wxpulse { 50% { transform: scale(1.12); opacity: .85; } }
+  @keyframes wxtwinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes wxcloud { from { transform: translateX(-130px); } to { transform: translateX(580px); } }
+  @keyframes wxflash { 0%, 90%, 100% { opacity: 0; } 91% { opacity: .5; } 93% { opacity: 0; } 95% { opacity: .35; } 97% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .wx-fx i { animation: none !important; }
+    .wx-fx .drop, .wx-fx .flake, .wx-fx .streak, .wx-fx .cloud, .wx-fx .flash { display: none; }
+  }
+  .wx-content { position: relative; z-index: 1; padding: 13px 14px 10px; background: linear-gradient(rgba(5, 18, 28, .22), rgba(5, 18, 28, .44)); }
+  .wx-title { font-size: 11.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; opacity: .92; }
+  .wx-head { display: flex; align-items: center; gap: 12px; margin: 6px 0 8px; }
+  .wx-now { flex: none; display: flex; align-items: center; gap: 6px; }
+  .wx-bigico { font-size: 38px; line-height: 1; }
+  .wx-bigtemp { font-size: 33px; font-weight: 800; letter-spacing: -1px; }
+  .wx-sentence { font-size: 13.5px; line-height: 1.4; font-weight: 600; }
+  .wx-worst { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px; padding: 4px 11px; border: 1px solid rgba(255, 255, 255, .5);
+              border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .wx-worst:hover { background: rgba(255, 255, 255, .26); }
+  .wx-worst:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .wx-scroll { overflow-x: auto; border-radius: 10px; background: rgba(5, 18, 28, .26); }
+  .wx-row { display: flex; }
+  .wx-col { flex: 1 1 0; min-width: 0; padding: 7px 2px 3px; text-align: center; }
+  .wx-col + .wx-col { border-left: 1px solid rgba(255, 255, 255, .12); }
+  .wx-col.warn { background: rgba(255, 120, 100, .24); }
+  .wx-km { font-size: 10.5px; opacity: .9; white-space: nowrap; }
+  .wx-time { font-size: 10px; opacity: .8; }
+  .wx-ico { font-size: 22px; line-height: 1.3; }
+  .wx-temp { font-weight: 800; font-size: 14px; }
+  .wx-flag { display: block; font-size: 10px; line-height: 1; }
+  .wx-curve { position: relative; height: 42px; }
+  .wx-curve svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wx-curve polyline { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .wx-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, .3); }
+  .wx-bar { display: flex; align-items: flex-end; justify-content: center; height: 34px; }
+  .wx-bar > span { display: block; width: 55%; max-width: 22px; min-height: 0; border-radius: 4px 4px 0 0; background: rgba(150, 210, 255, .95); }
+  .wx-pop { font-size: 10.5px; opacity: .92; min-height: 14px; }
+  .wx-cap { padding: 2px 8px 6px; font-size: 10.5px; opacity: .85; }
+  .wx-src { margin-top: 6px; font-size: 11px; opacity: .85; }
+  .wx-src a { color: #fff; text-decoration: underline; }
+  /* копче во панелот што го отвора прозорецот со времето */
+  .wx-open { display: none; align-items: center; gap: 11px; width: 100%; margin-top: 12px; padding: 11px 13px; border: 0; border-radius: 14px; color: #fff;
+             text-align: left; font: inherit; cursor: pointer; box-shadow: inset 0 0 0 999px rgba(5, 18, 28, .28), 0 6px 18px rgba(16, 37, 45, .18);
+             background: linear-gradient(160deg, #1f5f8b, #2f6f99); transition: transform .15s ease, box-shadow .15s ease; }
+  .wx-open:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 999px rgba(5, 18, 28, .22), 0 9px 22px rgba(16, 37, 45, .28); }
+  .wx-open:focus-visible { outline: 3px solid #0f6e8c; outline-offset: 2px; }
+  .wx-open .wx-bigico { font-size: 30px; line-height: 1; }
+  .wx-open-txt { flex: 1; min-width: 0; }
+  .wx-open-txt b { display: block; font-size: 14px; }
+  .wx-open-txt small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; line-height: 1.35; opacity: .95; }
+  .wx-chev { font-size: 26px; line-height: 1; opacity: .85; }
+
+  /* прозорец (pop up) со времето */
+  .wx-dialog { width: min(640px, calc(100vw - 24px)); max-width: none; max-height: min(92vh, 800px); padding: 0; border: 0; border-radius: 22px;
+               overflow: hidden; background: transparent; color: #fff; box-shadow: 0 28px 80px rgba(0, 0, 0, .5); }
+  .wx-dialog::backdrop { background: rgba(8, 20, 28, .6); backdrop-filter: blur(3px); }
+  .wx-dialog[open] { animation: wxpop .3s cubic-bezier(.2, .9, .3, 1.12); }
+  .wx-dialog[open]::backdrop { animation: wxfade .25s ease-out; }
+  @keyframes wxpop { from { opacity: 0; transform: translateY(20px) scale(.94); } to { opacity: 1; transform: none; } }
+  @keyframes wxfade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes wxsheet { from { transform: translateY(100%); } to { transform: none; } }
+  html.wx-lock { overflow: hidden; }
+  .wx-dialog .weather-box { margin: 0; border-radius: 0; box-shadow: none; max-height: min(92vh, 800px); overflow-y: auto; }
+  .wx-dialog .wx-content { padding: 20px 22px 16px; }
+  .wx-dialog .wx-title { font-size: 12.5px; padding-right: 44px; }
+  .wx-dialog .wx-head { gap: 16px; margin: 10px 0 12px; }
+  .wx-dialog .wx-bigico { font-size: 56px; }
+  .wx-dialog .wx-bigtemp { font-size: 48px; }
+  .wx-dialog .wx-sentence { font-size: 16px; }
+  .wx-dialog .wx-worst { font-size: 13px; padding: 6px 14px; }
+  .wx-dialog .wx-km { font-size: 11.5px; }
+  .wx-dialog .wx-time { font-size: 11px; }
+  .wx-dialog .wx-ico { font-size: 30px; }
+  .wx-dialog .wx-temp { font-size: 16px; }
+  .wx-dialog .wx-curve { height: 58px; }
+  .wx-dialog .wx-bar { height: 44px; }
+  .wx-dialog .wx-pop { font-size: 11.5px; }
+  .wx-dialog .wx-cap, .wx-dialog .wx-src { font-size: 12px; }
+  .wx-close { position: absolute; top: 12px; right: 12px; z-index: 2; width: 38px; height: 38px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 50%;
+              background: rgba(255, 255, 255, .16); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; }
+  .wx-close:hover { background: rgba(255, 255, 255, .3); }
+  .wx-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .wx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .wx-chip { padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 12.5px; font-weight: 600; }
+  @media (max-width: 576px) {
+    .wx-dialog { width: 100vw; margin: auto 0 0; border-radius: 22px 22px 0 0; }
+    .wx-dialog[open] { animation-name: wxsheet; animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .9, .3, 1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wx-dialog[open], .wx-dialog[open]::backdrop { animation: none; }
+    .wx-open { transition: none; }
+  }
+  .wx-pin { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 2px solid #0f6e8c;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .4); font-size: 16px; line-height: 1; cursor: pointer; }
+</style>
+
+<div id="wrap">
+  <aside id="side">
+
+    <div class="trip-heading">
+      <h2> {% trans "Погледни рута" %}</h2>
+      <p>{% trans "Пронајди рута и паркинзи на твојата дестинација." %}</p>
+    </div>
+
+    <label for="from">{% trans "Од" %}</label>
+    <div class="locfield">
+      <input
+        id="from"
+        class="form-control"
+        placeholder="{% trans 'На пример: Скопје' %}"
+      >
+      <button type="button" id="myLoc" class="locbtn" title="{% trans 'Моја локација' %}" aria-label="{% trans 'Моја локација' %}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button>
+    </div>
+
+    <label for="to">{% trans "До" %}</label>
+    <input
+      id="to"
+      class="form-control"
+      placeholder="{% trans 'На пример: Охрид' %}"
+    >
+
+    <label for="radius">{% trans "Паркинзи околу дестинацијата" %}</label>
+    <select id="radius" class="form-select">
+      <option value="300">300 {% trans "м" %}</option>
+      <option value="500" selected>500 {% trans "м" %}</option>
+      <option value="1000">1 {% trans "км" %}</option>
+    </select>
+
+    <button id="go" class="btn btn-primary w-100">
+      {% trans "Најди рута" %} →
+    </button>
+
+    <div id="msg" class="note mt-3" role="status"></div>
+    <div id="routeChoices"></div>
+    <div id="result"></div>
+    <div id="routeReports"></div>
+    <div id="routeCameras"></div>
+
+    <div id="estCard" class="card-box" style="display:none;">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <div class="fw-bold">{% trans "Време на патување ако тргнеш подоцна" %}</div>
+        <span class="badge text-bg-info">Google Maps</span>
+      </div>
+
+      <div id="estBars"
+           class="d-flex align-items-end gap-2"
+           style="height:96px;border-bottom:1px solid #dce5e8;">
+      </div>
+
+      <div id="estLabels" class="d-flex gap-2 mt-2"></div>
+      <div id="estText" class="small mt-2"></div>
+      <div id="estNote" class="note small"></div>
+      <div id="advice" class="advice-box" style="display:none;"></div>
+
+    </div>
+
+    <button type="button" id="weatherBtn" class="wx-open" aria-haspopup="dialog" aria-controls="weatherDialog" style="display:none;"></button>
+
+    <div id="parkingBox" style="display:none;">
+      <div class="sec-title">🅿️ {% trans "Паркинзи кај дестинацијата" %}</div>
+      <div id="parkingList"></div>
+    </div>
+
+  </aside>
+
+  <div id="map"></div>
+</div>
+
+<dialog id="weatherDialog" class="wx-dialog" aria-labelledby="wxDlgTitle">
+  <div id="weatherBox" class="weather-box" style="display:none;"></div>
+</dialog>
+
+<script>
+  const T = {
+    searching: "{{ t_searching|escapejs }}",
+    unitKm: "{{ t_km|escapejs }}",
+    unitM: "{{ t_m|escapejs }}",
+    routeReports: "{{ t_route_reports|escapejs }}",
+    chooseRoute: "{{ t_choose_route|escapejs }}",
+    routeWord: "{{ t_route_word|escapejs }}",
+    routeLetters: "{{ t_route_letters|escapejs }}",
+    fastest: "{{ t_fastest|escapejs }}",
+    noRouteReports: "{{ t_no_route_reports|escapejs }}",
+    reportMeta: "{{ t_report_meta|escapejs }}",
+    confirms: "{{ t_confirms|escapejs }}",
+    estimateNote: "{{ t_estimate_note|escapejs }}",
+    enterLocations: "{{ t_enter_locations|escapejs }}",
+    searchLocations: "{{ t_search_locations|escapejs }}",
+    calculating: "{{ t_calculating|escapejs }}",
+    notFound: "{{ t_not_found|escapejs }}",
+    noRoute: "{{ t_no_route|escapejs }}",
+    error: "{{ t_error|escapejs }}",
+    searchParking: "{{ t_search_parking|escapejs }}",
+    parkingError: "{{ t_parking_error|escapejs }}",
+    retry: "{{ t_retry|escapejs }}",
+    noParking: "{{ t_no_parking|escapejs }}",
+    parking: "{{ t_parking|escapejs }}",
+    fromDestination: "{{ t_from_destination|escapejs }}",
+    estimatedTime: "{{ t_estimated_time|escapejs }}",
+    freeFlow: "{{ t_free_flow|escapejs }}",
+    slow: "{{ t_slow|escapejs }}",
+    congestion: "{{ t_congestion|escapejs }}",
+    now: "{{ t_now|escapejs }}",
+    min: "{{ t_min|escapejs }}",
+    hour: "{{ t_hour|escapejs }}",
+    ifNow: "{{ t_if_now|escapejs }}",
+    extraTime: "{{ t_extra_time|escapejs }}",
+    noDelay: "{{ t_no_delay|escapejs }}",
+    legendTitle: "{{ t_legend_title|escapejs }}",
+    mapError: "{{ t_map_error|escapejs }}",
+    noKey: "{{ t_no_key|escapejs }}",
+    myLocation: "{{ t_my_location|escapejs }}",
+    locating: "{{ t_locating|escapejs }}",
+    locNoHttps: "{{ t_loc_nohttps|escapejs }}",
+    locDenied: "{{ t_loc_denied|escapejs }}",
+    locTimeout: "{{ t_loc_timeout|escapejs }}",
+    locUnavailable: "{{ t_loc_unavailable|escapejs }}",
+    locOutside: "{{ t_loc_outside|escapejs }}",
+    adviceTitle: "{{ t_advice_title|escapejs }}",
+    adviceFree: "{{ t_advice_free|escapejs }}",
+    adviceMild: "{{ t_advice_mild|escapejs }}",
+    adviceHeavy: "{{ t_advice_heavy|escapejs }}",
+    adviceJam: "{{ t_advice_jam|escapejs }}",
+    adviceNow: "{{ t_advice_now|escapejs }}",
+    adviceLater: "{{ t_advice_later|escapejs }}",
+    adviceTrendDown: "{{ t_advice_down|escapejs }}",
+    adviceTrendUp: "{{ t_advice_up|escapejs }}",
+    adviceReportsOne: "{{ t_advice_rep1|escapejs }}",
+    adviceReportsMany: "{{ t_advice_repn|escapejs }}",
+    adviceNote: "{{ t_advice_note|escapejs }}",
+    adviceNoteWx: "{{ t_advice_note_wx|escapejs }}",
+    adviceWxBetter: "{{ t_adv_wx_better|escapejs }}",
+    weatherAdvice: {
+      storm: "{{ t_adv_storm|escapejs }}",
+      ice: "{{ t_adv_ice|escapejs }}",
+      snow: "{{ t_adv_snow|escapejs }}",
+      fog: "{{ t_adv_fog|escapejs }}",
+      rain: "{{ t_adv_rain|escapejs }}",
+      wind: "{{ t_adv_wind|escapejs }}"
+    },
+    sky: {
+      clear: "{{ t_sky_clear|escapejs }}",
+      partly: "{{ t_sky_partly|escapejs }}",
+      cloudy: "{{ t_sky_cloudy|escapejs }}",
+      fog: "{{ t_sky_fog|escapejs }}",
+      drizzle: "{{ t_sky_drizzle|escapejs }}",
+      rain: "{{ t_sky_rain|escapejs }}",
+      snow: "{{ t_sky_snow|escapejs }}",
+      storm: "{{ t_sky_storm|escapejs }}"
+    },
+    wxTitle: "{{ t_wx_title|escapejs }}",
+    wxStart: "{{ t_wx_start|escapejs }}",
+    wxEnd: "{{ t_wx_end|escapejs }}",
+    wxPrecip: "{{ t_wx_precip|escapejs }}",
+    wxSource: "{{ t_wx_source|escapejs }}",
+    camera: "{{ t_camera|escapejs }}",
+    routeCameras: "{{ t_route_cameras|escapejs }}",
+    openCamPage: "{{ t_open_cam_page|escapejs }}",
+    camUnavailable: "{{ t_cam_unavailable|escapejs }}",
+    camSource: "{{ t_cam_source|escapejs }}",
+    camLive: "{{ t_cam_live|escapejs }}",
+    watchLive: "{{ t_watch_live|escapejs }}",
+    videoLoading: "{{ t_video_loading|escapejs }}",
+    videoFailed: "{{ t_video_failed|escapejs }}",
+    reasonLabel: "{{ t_reason_label|escapejs }}",
+    reason404: "{{ t_reason_404|escapejs }}",
+    reasonHttp: "{{ t_reason_http|escapejs }}",
+    reasonTimeout: "{{ t_reason_timeout|escapejs }}",
+    reasonNetwork: "{{ t_reason_network|escapejs }}",
+    reasonInvalid: "{{ t_reason_invalid|escapejs }}",
+    reasonBrowser: "{{ t_reason_browser|escapejs }}",
+    reasonNoHls: "{{ t_reason_nohls|escapejs }}",
+    reasonLib: "{{ t_reason_lib|escapejs }}",
+    reasonOther: "{{ t_reason_other|escapejs }}",
+    wxKind: {
+      storm: "{{ t_sky_storm|escapejs }}",
+      ice: "{{ t_kind_ice|escapejs }}",
+      snow: "{{ t_sky_snow|escapejs }}",
+      fog: "{{ t_sky_fog|escapejs }}",
+      rain: "{{ t_sky_rain|escapejs }}",
+      wind: "{{ t_kind_wind|escapejs }}"
+    },
+    wxHeadSafe: "{{ t_wx_head_safe|escapejs }}",
+    wxHeadTemp: "{{ t_wx_head_temp|escapejs }}",
+    wxHeadTempOne: "{{ t_wx_head_temp_one|escapejs }}",
+    wxHeadOne: "{{ t_wx_head_one|escapejs }}",
+    wxHeadRange: "{{ t_wx_head_range|escapejs }}",
+    wxHeadThen: "{{ t_wx_head_then|escapejs }}",
+    wxWorstBtn: "{{ t_wx_worst|escapejs }}",
+    wxClose: "{{ t_wx_close|escapejs }}",
+    wxOpen: "{{ t_wx_open|escapejs }}",
+    wxChipPop: "{{ t_wx_chip_pop|escapejs }}",
+    wxChipWind: "{{ t_wx_chip_wind|escapejs }}",
+    wxChipDark: "{{ t_wx_chip_dark|escapejs }}",
+    wxBarsCap: "{{ t_wx_bars_cap|escapejs }}"
+  };
+
+  const HAS_KEY = {{ GOOGLE_MAPS_BROWSER_KEY|yesno:"true,false" }};
+
+  const $ = id => document.getElementById(id);
+
+  // Се полнат кога ќе се вчита Google Maps (initMap)
+  let map, infoWin, AdvancedMarkerElement, Geocoder, Place, encoding;
+  let lastDest = null;
+  let fromCoords = null;
+  let meMarker = null;
+  let adviceData = { items: null, base: 0, near: null, weather: null };
+  let lastParkingError = "";
+  let runId = 0;
+  let routeOptions = [];   // главна рута (А) + алтернативи (Б, В), секоја со свои пријави
+  let selectedRoute = 0;
+
+  // Група објекти на мапата што може да се избришат одеднаш
+  function makeLayer() {
+    const items = [];
+
+    return {
+      add(o) {
+        items.push(o);
+        return o;
+      },
+      clear() {
+        items.forEach(o => {
+          if (o.setMap) o.setMap(null);
+          else o.map = null;
+        });
+        items.length = 0;
+      }
+    };
+  }
+
+  const layer = makeLayer();
+  const parkLayer = makeLayer();
+  const routeLayer = makeLayer();    // линии на рутите
+  const reportLayer = makeLayer();   // маркери на пријавите на избраната рута
+  const allCamLayer = makeLayer();   // камерите (секогаш на мапата)
+  const weatherLayer = makeLayer();  // места со опасно време по избраната рута
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;"
+    }[c]));
+  }
+
+  function say(t, isErr) {
+    $("msg").textContent = t;
+    $("msg").className = "note mt-3" + (isErr ? " err" : "");
+  }
+
+  function distanceM(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const rad = x => x * Math.PI / 180;
+
+    const a =
+      Math.sin(rad(lat2 - lat1) / 2) ** 2 +
+      Math.cos(rad(lat1)) *
+      Math.cos(rad(lat2)) *
+      Math.sin(rad(lon2 - lon1) / 2) ** 2;
+
+    return Math.round(2 * R * Math.asin(Math.sqrt(a)));
+  }
+
+  function fmtTime(sec) {
+    const m = Math.round(sec / 60);
+    const h = Math.floor(m / 60);
+
+    return (h ? h + " " + T.hour + " " : "") +
+      (m % 60) + " " + T.min;
+  }
+
+  // ---------- Google Maps ----------
+  $("go").disabled = true;
+
+  if (!HAS_KEY) say(T.noKey, true);
+
+  // Google го вика ова ако клучот е одбиен (погрешен клуч или адреса)
+  window.gm_authFailure = () => say(T.mapError, true);
+
+  // ---------- Моја локација (GPS на уредот; бара HTTPS или localhost) ----------
+  function getMyLocation() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation || !window.isSecureContext) {
+        reject({ code: 0 });
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        err => reject(err),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+  }
+
+  function inMacedonia(p) {
+    return p.lat >= 40.8 && p.lat <= 42.4 && p.lon >= 20.4 && p.lon <= 23.1;
+  }
+
+  function locationErrorText(err, d) {
+    if (!err || err.code === 0) return d.locNoHttps;
+    if (err.code === 1) return d.locDenied;
+    if (err.code === 3) return d.locTimeout;
+    return d.locUnavailable;
+  }
+
+  window.initMap = async function () {
+    try {
+      const [maps, marker, geocoding, places, geometry] = await Promise.all([
+        google.maps.importLibrary("maps"),
+        google.maps.importLibrary("marker"),
+        google.maps.importLibrary("geocoding"),
+        google.maps.importLibrary("places"),
+        google.maps.importLibrary("geometry")
+      ]);
+
+      AdvancedMarkerElement = marker.AdvancedMarkerElement;
+      Geocoder = geocoding.Geocoder;
+      Place = places.Place;
+      encoding = geometry.encoding;
+
+      map = new maps.Map($("map"), {
+        center: { lat: 41.6, lng: 21.7 },
+        zoom: 8,
+        mapId: "DEMO_MAP_ID",
+        streetViewControl: false,
+        mapTypeControl: false,
+        fullscreenControl: false
+      });
+
+      map.fitBounds({ south: 40.85, west: 20.4, north: 42.4, east: 23.05 });
+
+      infoWin = new maps.InfoWindow();
+      infoWin.addListener("closeclick", stopStream);        // затворено балонче = стоп на видеото
+      infoWin.addListener("content_changed", stopStream);   // друга содржина = стоп (нема видео во „празно“)
+
+      addLegend();
+      loadAllCameras();   // камерите се секогаш на мапата (без копче)
+
+      $("go").disabled = false;
+    } catch (e) {
+      say(T.mapError, true);
+    }
+  };
+
+  function addLegend() {
+    const div = document.createElement("div");
+
+    div.style.cssText =
+      "background:#fff;padding:10px 13px;border-radius:10px;margin:10px;" +
+      "font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.13);";
+
+    const dotHtml = c =>
+      '<span style="display:inline-block;width:10px;height:10px;' +
+      'border-radius:50%;background:' + c +
+      ';margin-right:6px;"></span>';
+
+    div.innerHTML =
+      '<div style="font-weight:700;font-size:12px;margin-bottom:5px;">' +
+      esc(T.legendTitle) + '</div>' +
+      '<div>' + dotHtml(SPEED_COLORS.fast) + esc(T.freeFlow) + '</div>' +
+      '<div>' + dotHtml(SPEED_COLORS.mid) + esc(T.slow) + '</div>' +
+      '<div>' + dotHtml(SPEED_COLORS.slow) + esc(T.congestion) + '</div>';
+
+    map.controls[google.maps.ControlPosition.TOP_RIGHT].push(div);
+  }
+
+  // Кружен маркер со балонче на клик
+  function dot(pos, color, title, html, group) {
+    const el = document.createElement("div");
+
+    el.style.cssText =
+      "width:16px;height:16px;border-radius:50%;border:2px solid #fff;" +
+      "box-shadow:0 1px 4px rgba(0,0,0,.4);background:" + color + ";";
+
+    const m = new AdvancedMarkerElement({
+      map,
+      position: pos,
+      content: el,
+      title: title || ""
+    });
+
+    m.addListener("click", () => {
+      infoWin.setContent(html);
+      infoWin.open({ map, anchor: m });
+    });
+
+    return group.add(m);
+  }
+
+  // Име или адреса -> координати (само Македонија)
+  async function geocode(text) {
+    try {
+      const res = await new Geocoder().geocode({
+        address: text,
+        region: "MK",
+        componentRestrictions: { country: "MK" }
+      });
+
+      const r = res.results && res.results[0];
+
+      if (!r) return null;
+
+      const loc = r.geometry.location;
+
+      return { lat: loc.lat(), lon: loc.lng() };
+
+    } catch (e) {
+      if (e && e.code === "ZERO_RESULTS") return null;
+      throw e;
+    }
+  }
+
+  // ---------- Рута (преку нашиот сервер, Routes API) ----------
+  const SPEED_COLORS = {
+    fast: "#2e9e5b",
+    mid: "#e0a100",
+    slow: "#c8402f"
+  };
+
+  const SPEED_CLASS = {
+    NORMAL: "fast",
+    SLOW: "mid",
+    TRAFFIC_JAM: "slow"
+  };
+
+  async function getRoute(a, b, offsetMin, detail) {
+    const q = new URLSearchParams({
+      from_lat: a.lat,
+      from_lon: a.lon,
+      to_lat: b.lat,
+      to_lon: b.lon,
+      offset: offsetMin || 0,
+      detail: detail ? 1 : 0
+    });
+
+    const r = await fetch("/api/route/?" + q);
+
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("route " + r.status);
+
+    return await r.json();
+  }
+
+  // Црта рута. Избраната е во боја според сообраќајот, алтернативите се сиви (клик = избери).
+  function drawRoute(route, path, selected) {
+    if (!selected) {
+      const line = routeLayer.add(new google.maps.Polyline({
+        map,
+        path,
+        strokeColor: "#7f95a0",
+        strokeWeight: 6,
+        strokeOpacity: 0.85,
+        zIndex: 1
+      }));
+
+      line.addListener("click", () => selectRoute(route.index));
+      return;
+    }
+
+    const intervals = route.speeds || [];
+
+    if (!intervals.length) {
+      routeLayer.add(new google.maps.Polyline({
+        map,
+        path,
+        strokeColor: "#0f6e8c",
+        strokeWeight: 6,
+        zIndex: 10
+      }));
+
+      return;
+    }
+
+    intervals.forEach(s => {
+      const seg = path.slice(s.start, s.end + 1);
+
+      if (seg.length < 2) return;
+
+      routeLayer.add(new google.maps.Polyline({
+        map,
+        path: seg,
+        strokeColor: SPEED_COLORS[SPEED_CLASS[s.speed] || "fast"],
+        strokeWeight: 6,
+        strokeOpacity: 1,
+        zIndex: 10
+      }));
+    });
+  }
+
+  // ---------- Повеќе рути и пријави на избраната рута ----------
+  function selectRoute(i) {
+    const opt = routeOptions[i];
+
+    if (!opt) return;
+
+    selectedRoute = i;
+    routeLayer.clear();
+    reportLayer.clear();
+    weatherLayer.clear();
+
+    routeOptions.forEach(o => {
+      if (o.index !== i) drawRoute(o, o.path, false);
+    });
+
+    drawRoute(opt, opt.path, true);   // избраната последна, за да е одозгора
+
+    renderRouteSummary(opt);
+    renderRouteChoices();
+    renderRouteReports(opt);
+    renderRouteCameras(opt);
+    loadRouteWeather(opt, runId);   // асинхроно; советот се освежува кога ќе пристигне
+    adviceNear(opt.reports.length, runId);
+  }
+
+  function renderRouteSummary(opt) {
+    const prefix = routeOptions.length > 1 ? esc(T.routeWord) + " " + opt.letter + " · " : "";
+
+    $("result").innerHTML =
+      '<div class="card-box">' +
+        '<div class="note">' + prefix + esc(T.estimatedTime) + '</div>' +
+        '<div class="big">' + fmtTime(opt.duration) + '</div>' +
+        '<div>' + (opt.distance / 1000).toFixed(1) + ' ' + esc(T.unitKm) + '</div>' +
+      '</div>';
+  }
+
+  function renderRouteChoices() {
+    const box = $("routeChoices");
+
+    if (routeOptions.length < 2) {
+      box.innerHTML = "";
+      return;
+    }
+
+    const fastest = Math.min(...routeOptions.map(o => o.duration));
+
+    box.innerHTML =
+      '<div class="sec-title">' + esc(T.chooseRoute) + '</div>' +
+      routeOptions.map(o => {
+        const diff = Math.round((o.duration - fastest) / 60);
+        const tag = diff <= 0 ? T.fastest : "+" + diff + " " + T.min;
+        const n = o.reports.length;
+
+        return '<button type="button" class="rchoice' + (o.index === selectedRoute ? " on" : "") + '" data-i="' + o.index + '">' +
+          '<span class="rletter">' + o.letter + '</span>' +
+          '<span class="rmain"><b>' + fmtTime(o.duration) + '</b> · ' + (o.distance / 1000).toFixed(1) + ' ' + esc(T.unitKm) +
+            ' <span class="rtag">' + esc(tag) + '</span></span>' +
+          '<span class="rwarn ' + (n ? "has" : "none") + '">' + (n ? "⚠ " + n : "✓") + '</span>' +
+        '</button>';
+      }).join("");
+
+    box.querySelectorAll(".rchoice").forEach(b => {
+      b.onclick = () => selectRoute(Number(b.dataset.i));
+    });
+  }
+
+  // Пријави на рутата: подредени по редослед по рутата, со маркери на мапата
+  function renderRouteReports(opt) {
+    const box = $("routeReports");
+    const list = opt.reports || [];
+
+    if (!list.length) {
+      box.innerHTML = '<div class="rr-none">' + esc(T.noRouteReports) + '</div>';
+      return;
+    }
+
+    const markers = list.map(r => {
+      const sev = r.urgency || "none";
+      const color = sev === "high" ? "#c8402f" : sev === "medium" ? "#e0892f" : "#6b7f89";
+
+      const html =
+        "<b>" + esc(r.title) + "</b><br>" + esc(r.status) +
+        (r.place ? "<br>" + esc(r.place) : "") +
+        "<br><small>" + esc(r.ago) + " · ✓ " + esc(T.confirms) + ": " + r.confirmations + "</small>" +
+        (r.photo ? '<br><img src="' + esc(r.photo) + '" alt="" style="max-width:220px;max-height:160px;border-radius:8px;margin-top:6px">' : "");
+
+      return { marker: dot({ lat: r.lat, lng: r.lon }, color, r.title, html, reportLayer), html };
+    });
+
+    box.innerHTML =
+      '<div class="rr-box"><b>' + esc(T.routeReports) + ' (' + list.length + ')</b>' +
+      '<ul class="rr-list">' +
+      list.map((r, i) =>
+        '<li><button type="button" class="rr-item ' + esc(r.urgency || "none") + '" data-i="' + i + '">' +
+          '<span class="rr-title">' + esc(r.title) + '</span>' +
+          '<span class="rr-meta">' + esc(r.status) + " · " + esc(r.ago) + (r.confirmations ? " · ✓ " + r.confirmations : "") + '</span>' +
+          '<span class="rr-meta">' + esc(fmtAdvice(T.reportMeta, { km: (r.along / 1000).toFixed(1), d: r.dist })) + '</span>' +
+        '</button></li>'
+      ).join("") +
+      '</ul></div>';
+
+    box.querySelectorAll(".rr-item").forEach(b => {
+      b.onclick = () => {
+        const r = list[Number(b.dataset.i)];
+        const m = markers[Number(b.dataset.i)];
+
+        map.panTo({ lat: r.lat, lng: r.lon });
+        map.setZoom(16);
+        infoWin.setContent(m.html);
+        infoWin.open({ map, anchor: m.marker });
+      };
+    });
+  }
+
+  // ---------- Паркинзи (Places API) ----------
+  async function findParking(dest, radius) {
+    try {
+      const { places } = await Place.searchNearby({
+        fields: ["displayName", "location"],
+        locationRestriction: {
+          center: { lat: dest.lat, lng: dest.lon },
+          radius
+        },
+        includedTypes: ["parking"],
+        maxResultCount: 20,
+        rankPreference: "DISTANCE",
+        language: "{{ LANG|escapejs }}",
+        region: "MK"
+      });
+
+      return places
+        .map(p => ({
+          name: p.displayName,
+          lat: p.location.lat(),
+          lon: p.location.lng(),
+          dist: distanceM(dest.lat, dest.lon, p.location.lat(), p.location.lng())
+        }))
+        .sort((x, y) => x.dist - y.dist);
+
+    } catch (e) {
+      console.error("Places searchNearby:", e);
+      lastParkingError = String((e && (e.code || e.message)) || e).slice(0, 120);
+      return null;
+    }
+  }
+
+  async function loadParking(dest) {
+    parkLayer.clear();
+
+    $("parkingList").innerHTML = "";
+    $("parkingBox").style.display = "none";
+
+    lastParkingError = "";
+    say(T.searchParking);
+
+    const list = await findParking(
+      dest,
+      Number($("radius").value)
+    );
+
+    if (list === null) {
+      $("msg").className = "note mt-3 err";
+
+      $("msg").innerHTML =
+        esc(T.parkingError) + (lastParkingError ? ' [' + esc(lastParkingError) + ']' : '') +
+        ' <a href=\"#\" id=\"retry\">' +
+        esc(T.retry) + '</a>';
+
+      $("retry").onclick = e => {
+        e.preventDefault();
+        loadParking(dest);
+      };
+
+      return;
+    }
+
+    say("");
+
+    $("parkingBox").style.display = "block";
+
+    if (!list.length) {
+      $("parkingList").innerHTML =
+        '<div class="note">' + esc(T.noParking) + '</div>';
+      return;
+    }
+
+    list.forEach(p => {
+      const name = p.name || T.parking;
+
+      const html =
+        "<b>" + esc(name) + "</b><br>" +
+        p.dist + " " + esc(T.unitM) + " " + esc(T.fromDestination);
+
+      const marker = dot(
+        { lat: p.lat, lng: p.lon },
+        "#0f6e8c",
+        name,
+        html,
+        parkLayer
+      );
+
+      const row = document.createElement("div");
+      row.className = "prow";
+
+      row.innerHTML =
+        "<span>" + esc(name) + "</span>" +
+        "<span class='d'>" + p.dist +
+        " " + esc(T.unitM) + "<small>" + esc(T.fromDestination) +
+        "</small></span>";
+
+      row.onclick = () => {
+        map.panTo({ lat: p.lat, lng: p.lon });
+        map.setZoom(18);
+        infoWin.setContent(html);
+        infoWin.open({ map, anchor: marker });
+      };
+
+      $("parkingList").appendChild(row);
+    });
+  }
+
+  async function run() {
+    if (!map) return;
+
+    const from = $("from").value.trim();
+    const to = $("to").value.trim();
+
+    if (!from || !to) {
+      say(T.enterLocations, true);
+      return;
+    }
+
+    const btn = $("go");
+    const myRun = ++runId;
+
+    btn.disabled = true;
+    btn.textContent = T.searching;
+
+    layer.clear();
+    parkLayer.clear();
+    routeLayer.clear();
+    reportLayer.clear();
+    weatherLayer.clear();
+    routeOptions = [];
+    selectedRoute = 0;
+    clearMe();
+    infoWin.close();
+
+    $("estCard").style.display = "none";
+    adviceData = { items: null, base: 0, near: null, weather: null };
+    $("advice").style.display = "none";
+    $("result").innerHTML = "";
+    $("routeChoices").innerHTML = "";
+    $("routeReports").innerHTML = "";
+    stopCameraRefresh();
+    stopStream();
+    $("routeCameras").innerHTML = "";
+    hideWeather();
+    $("parkingBox").style.display = "none";
+    $("parkingList").innerHTML = "";
+
+    try {
+      say(T.searchLocations);
+
+      const useMy = fromCoords && from === T.myLocation;
+      const [a, b] = await Promise.all([useMy ? fromCoords : geocode(from), geocode(to)]);
+
+      if (!a) {
+        say(T.notFound + " " + from, true);
+        return;
+      }
+
+      if (!b) {
+        say(T.notFound + " " + to, true);
+        return;
+      }
+
+      say(T.calculating);
+
+      const route = await getRoute(a, b, 0, true);
+
+      if (!route || !route.polyline) {
+        say(T.noRoute, true);
+        return;
+      }
+
+      // главна рута (А) + алтернативи (Б, В), секоја со свој polyline и свои пријави од серверот
+      routeOptions = [route].concat(route.alternatives || [])
+        .filter(o => o && o.polyline)
+        .map((o, i) => {
+          o.index = i;
+          o.letter = T.routeLetters.charAt(i) || String(i + 1);   // А/Б/В (MK) или A/B/C (EN)
+          o.path = encoding.decodePath(o.polyline);
+          o.reports = o.reports || [];
+          return o;
+        });
+
+      const bounds = new google.maps.LatLngBounds();
+
+      routeOptions.forEach(o => o.path.forEach(p => bounds.extend(p)));
+
+      selectRoute(0);
+      map.fitBounds(bounds, 40);
+
+      dot({ lat: a.lat, lng: a.lon }, "#10252d", from,
+        "<b>Од:</b> " + esc(from), layer);
+
+      dot({ lat: b.lat, lng: b.lon }, "#c8402f", to,
+        "<b>До:</b> " + esc(to), layer);
+
+      showEstimate(a, b, route, myRun);
+
+      lastDest = b;
+
+      await loadParking(b);
+
+    } catch (e) {
+      say(T.error, true);
+
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "{% trans 'Најди рута'|escapejs %} →";
+    }
+  }
+
+  $("go").onclick = run;
+  $("weatherBtn").onclick = openWeatherDialog;
+  $("weatherDialog").addEventListener("close", () => {
+    document.documentElement.classList.remove("wx-lock");
+
+    const b = $("weatherBtn");
+
+    if (b.style.display !== "none") b.focus();   // фокусот се враќа на копчето што го отвори
+  });
+  $("weatherDialog").addEventListener("click", ev => {
+    if (ev.target === ev.currentTarget) closeWeatherDialog();   // клик на заматената позадина
+  });
+
+  // „Ти си овде“: сина точка што пулсира
+  function showMe(p) {
+    clearMe();
+
+    const el = document.createElement("div");
+    el.className = "mehere";
+
+    meMarker = new AdvancedMarkerElement({
+      map,
+      position: { lat: p.lat, lng: p.lon },
+      content: el,
+      title: T.myLocation
+    });
+
+    map.panTo({ lat: p.lat, lng: p.lon });
+    map.setZoom(15);
+  }
+
+  function clearMe() {
+    if (meMarker) {
+      meMarker.map = null;
+      meMarker = null;
+    }
+  }
+
+  function setMyLocUi(on) {
+    $("myLoc").classList.toggle("active", on);
+    $("from").classList.toggle("is-myloc", on);
+  }
+
+  $("myLoc").onclick = async () => {
+    if (!map) return;
+
+    const btn = $("myLoc");
+
+    btn.disabled = true;
+    btn.classList.add("loading");
+    say(T.locating);
+
+    try {
+      const p = await getMyLocation();
+
+      if (!inMacedonia(p)) {
+        setMyLocUi(false);
+        say(T.locOutside, true);
+        return;
+      }
+
+      fromCoords = p;
+      $("from").value = T.myLocation;
+      setMyLocUi(true);
+      showMe(p);
+      say("");
+
+    } catch (err) {
+      setMyLocUi(false);
+      say(locationErrorText(err, T), true);
+
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove("loading");
+    }
+  };
+
+  $("from").addEventListener("input", () => {
+    fromCoords = null;
+    setMyLocUi(false);
+    clearMe();
+  });
+
+  $("radius").onchange = () => {
+    if (lastDest && map) loadParking(lastDest);
+  };
+
+  ["from", "to"].forEach(id => {
+    $(id).addEventListener("keydown", e => {
+      if (e.key === "Enter") run();
+    });
+  });
+
+  // ---------- Време ако тргнеш подоцна (предвидување од Google) ----------
+  // ---------- Совет за тргнување (правила врз податоците од Google и пријавите) ----------
+  function fmtAdvice(tpl, vars) {
+    return tpl.replace(/\{(\w+)\}/g, (all, k) => (k in vars ? vars[k] : all));
+  }
+
+  function adviceNear(n, myRun) {
+    if (myRun !== runId) return;
+
+    adviceData.near = n;
+    renderAdvice();
+  }
+
+  function renderAdvice() {
+    const d = adviceData;
+
+    if (!d.items || d.near === null) return; // чекаме и времиња и пријави
+
+    const now = d.items[0];
+    const best = d.items.reduce((a, b) => (b.sec < a.sec ? b : a), now);
+    const last = d.items[d.items.length - 1];
+    const ratio = d.base ? now.sec / d.base : 1;
+    const lines = [];
+
+    // 1) колку е густ сообраќајот сега
+    lines.push(
+      ratio < 1.05 ? T.adviceFree :
+      ratio < 1.15 ? T.adviceMild :
+      ratio < 1.3 ? T.adviceHeavy : T.adviceJam
+    );
+
+    // 2) кога да се тргне
+    const saveMin = Math.round((now.sec - best.sec) / 60);
+
+    if (best.m === 0 || saveMin < 3) {
+      lines.push(T.adviceNow);
+    } else {
+      lines.push(fmtAdvice(T.adviceLater, {
+        m: best.m,
+        best: fmtTime(best.sec),
+        now: fmtTime(now.sec),
+        save: saveMin
+      }));
+    }
+
+    // 3) тренд (споредба на сега и најдалечното заминување)
+    if (last.sec < now.sec * 0.93) lines.push(T.adviceTrendDown);
+    else if (last.sec > now.sec * 1.07) lines.push(T.adviceTrendUp);
+
+    // 4) пријавени проблеми на рутата
+    if (d.near === 1) lines.push(T.adviceReportsOne);
+    else if (d.near > 1) lines.push(fmtAdvice(T.adviceReportsMany, { n: d.near }));
+
+    // 5) временски услови по рутата: прогноза за моментот кога ќе си на секое место
+    const wx = d.weather;
+    const wxUsed = !!(wx && wx.dur);
+
+    if (wxUsed) {
+      const nowW = worstWeather(wx.points, 0, wx.dur);
+
+      if (nowW && nowW.severity > 0) {
+        lines.push(T.weatherAdvice[nowW.kind]);
+
+        // ако советот е да се тргне подоцна, провери дали тогаш времето е подобро
+        if (best.m > 0 && saveMin >= 3) {
+          const laterW = worstWeather(wx.points, best.m, wx.dur);
+
+          if (laterW && laterW.severity < nowW.severity) {
+            lines.push(fmtAdvice(T.adviceWxBetter, { m: best.m }));
+          }
+        }
+      }
+    }
+
+    const icon =
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
+
+    const box = $("advice");
+
+    box.innerHTML =
+      '<div class="advice-title">' + icon + esc(T.adviceTitle) + '</div>' +
+      '<ul>' + lines.map(l => '<li>' + esc(l) + '</li>').join("") + '</ul>' +
+      '<div class="advice-note">' + esc(wxUsed ? T.adviceNoteWx : T.adviceNote) + '</div>';
+
+    box.style.display = "block";
+  }
+
+  // ---------- Видео камери ----------
+  const SAFE_URL = /^https?:\/\//i;
+  const CAM_REFRESH_MS = 30000;   // слика во живо: нова на секои 30 секунди (преку серверот е кеширана 45 сек.)
+  const CAM_REFRESH_MAX = 20;     // најмногу ~10 минути, за да не се оптоварува изворот ако страницата остане отворена
+  let camTimer = null;
+
+  function stopCameraRefresh() {
+    if (camTimer) {
+      clearInterval(camTimer);
+      camTimer = null;
+    }
+  }
+
+  // Содржина на балончето: име, слика (ако има) и линк до изворот. DOM наместо HTML низа = нема XSS.
+  function cameraNode(c) {
+    const root = document.createElement("div");
+    root.style.maxWidth = "270px";
+
+    const title = document.createElement("b");
+    title.textContent = T.camera + ": " + c.name;
+    root.appendChild(title);
+
+    if (c.image) {
+      const img = document.createElement("img");
+      img.alt = c.name;
+      img.style.cssText = "display:block;width:260px;max-width:100%;min-height:60px;border-radius:8px;margin-top:6px;background:#eef3f5";
+      img.addEventListener("error", () => {
+        const note = document.createElement("div");
+        note.className = "note";
+        note.textContent = T.camUnavailable;
+        img.replaceWith(note);
+      });
+      img.src = c.image + (c.image.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();   // секое отворање = свежа слика
+      root.appendChild(img);
+    }
+
+    if (c.page_url && SAFE_URL.test(c.page_url)) {
+      const a = document.createElement("a");
+      a.href = c.page_url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = T.openCamPage + " ↗";
+      a.style.cssText = "display:block;margin-top:6px";
+      root.appendChild(a);
+    }
+
+    // насоки со видео (само https): камера со повеќе насоки добива копче за секоја
+    const feeds = (c.feeds && c.feeds.length ? c.feeds : (c.stream ? [{ label: "", stream: c.stream }] : []))
+      .filter(f => f && SAFE_HTTPS.test(f.stream));
+
+    if (feeds.length) {
+      const holder = document.createElement("div");
+      const asFeed = i => Object.assign({}, c, { stream: feeds[i].stream });   // „камерата“ со стримот на таа насока
+
+      if (feeds.length > 1) {
+        const dirs = document.createElement("div");
+
+        dirs.className = "cam-dirs";
+
+        feeds.forEach((f, i) => {
+          const b = document.createElement("button");
+
+          b.type = "button";
+          b.className = "cam-dir";
+          b.textContent = f.label || ("#" + (i + 1));
+          b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+          b.addEventListener("click", () => {
+            dirs.querySelectorAll(".cam-dir").forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false"));
+            startStream(holder, asFeed(i));
+          });
+          dirs.appendChild(b);
+        });
+
+        root.appendChild(dirs);
+      }
+
+      root.appendChild(holder);
+      attachPlayer(holder, asFeed(0));
+      root.startFirst = () => startStream(holder, asFeed(0));   // openCamera ја пушта првата насока сама
+    }
+
+    const src = document.createElement("div");
+    src.className = "note";
+    src.style.marginTop = "4px";
+    src.textContent = T.camSource;
+    root.appendChild(src);
+
+    return root;
+  }
+
+  // ---------- Видео стрим на камера (HLS) ----------
+  // hls.js се вчитува само кога корисникот ќе кликне „Гледај во живо“ (фиксна верзија + контролна сума SRI)
+  const HLS_SRC = "https://cdn.jsdelivr.net/npm/hls.js@1.6.19/dist/hls.min.js";
+  const HLS_SRI = "sha384-eIepVstlIv9sSqP0mAsB37yZCJzcs0Y9qhxne7qDj9mO6EneOgR3uvZy28Xn6XqH";
+  const STREAM_MAX_MS = 300000;          // самостојно запира по 5 минути (заштеда на сообраќај)
+  const STREAM_START_TIMEOUT_MS = 15000; // нема слика за 15 секунди = неуспех
+  const SAFE_HTTPS = /^https:\/\//i;
+  let hlsLoading = null;
+  let activeStream = null;               // најмногу еден стрим одеднаш
+
+  function loadHls() {
+    if (window.Hls) return Promise.resolve(window.Hls);
+
+    if (!hlsLoading) {
+      hlsLoading = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+
+        s.crossOrigin = "anonymous";
+        s.integrity = HLS_SRI;
+        s.onload = () => (window.Hls ? resolve(window.Hls) : reject(new Error("hls missing")));
+        s.onerror = () => { hlsLoading = null; reject(new Error("hls load failed")); };   // следниот клик пробува пак
+        s.src = HLS_SRC;
+        document.head.appendChild(s);
+      });
+    }
+
+    return hlsLoading;
+  }
+
+  function stopStream() {
+    if (activeStream) {
+      const s = activeStream;
+
+      activeStream = null;
+      s.stop();
+    }
+  }
+
+  function playButton(holder, c) {
+    const btn = document.createElement("button");
+
+    btn.type = "button";
+    btn.className = "cam-play";
+    btn.textContent = "▶ " + T.watchLive;
+    btn.addEventListener("click", ev => {
+      ev.stopPropagation();
+      startStream(holder, c);
+    });
+    holder.appendChild(btn);
+  }
+
+  // Во `holder` стои копче; по клик се создава плеер, а на крај (стоп/грешка) се враќа копче
+  function attachPlayer(holder, c) {
+    holder.className = "cam-player";
+    holder.textContent = "";
+    playButton(holder, c);
+  }
+
+  // Зошто видеото не се пушта: од грешката на hls.js (HTTP код или тип), за да се знае дали е погрешно име, блокирање или е исклучена камерата
+  function describeHlsError(data) {
+    const d = data || {};
+    const code = d.response && d.response.code;
+
+    if (code === 404) return T.reason404;
+    if (code >= 400) return fmtAdvice(T.reasonHttp, { code });
+    if (/TimeOut/i.test(d.details || "")) return T.reasonTimeout;
+    if (d.type === "networkError") return T.reasonNetwork;
+    if (d.details === "manifestParsingError" || d.details === "levelEmptyError") return T.reasonInvalid;
+
+    return T.reasonOther + (d.details ? " (" + d.details + ")" : "") + ".";
+  }
+
+  function startStream(holder, c) {
+    stopStream();
+    holder.textContent = "";
+
+    const video = document.createElement("video");
+    const status = document.createElement("div");
+
+    video.className = "cam-video";
+    video.controls = true;
+    video.muted = true;        // автоматско пуштање е дозволено само без звук
+    video.autoplay = true;
+    video.playsInline = true;
+    status.className = "note";
+    status.textContent = T.videoLoading;
+    holder.appendChild(video);
+    holder.appendChild(status);
+
+    let hls = null;
+    let finished = false;
+    const timers = [];
+    const me = {};
+
+    const cleanup = () => {
+      finished = true;
+      timers.forEach(clearTimeout);
+
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      video.pause();
+      video.removeAttribute("src");
+    };
+
+    me.stop = () => {
+      cleanup();
+      attachPlayer(holder, c);
+    };
+
+    const fail = reason => {
+      if (finished) return;
+
+      if (activeStream === me) activeStream = null;
+
+      cleanup();
+      holder.textContent = "";
+
+      const note = document.createElement("div");
+
+      note.className = "note";
+      note.textContent = T.videoFailed;
+      holder.appendChild(note);
+
+      // причина + самата адреса (за да се види дали името е погрешно; се означува со еден клик)
+      const why = document.createElement("div");
+      const url = document.createElement("code");
+
+      why.className = "note";
+      why.textContent = T.reasonLabel + " " + (reason || T.reasonOther + ".");
+      url.className = "cam-url";
+      url.textContent = c.stream;
+      holder.appendChild(why);
+      holder.appendChild(url);
+
+      if (c.page_url && SAFE_URL.test(c.page_url)) {
+        const a = document.createElement("a");
+
+        a.href = c.page_url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = T.openCamPage + " ↗";
+        a.style.display = "block";
+        holder.appendChild(a);
+      }
+
+      playButton(holder, c);   // „пробај пак“
+    };
+
+    activeStream = me;
+    timers.push(setTimeout(() => fail(T.reasonTimeout), STREAM_START_TIMEOUT_MS));
+    timers.push(setTimeout(() => { if (activeStream === me) stopStream(); }, STREAM_MAX_MS));
+
+    video.addEventListener("playing", () => {
+      clearTimeout(timers[0]);
+      status.remove();
+    });
+    video.addEventListener("error", () => fail(T.reasonBrowser));
+
+    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = c.stream;   // Safari/iOS: HLS е вграден
+      video.play().catch(() => {});
+      return;
+    }
+
+    loadHls().then(Hls => {
+      if (finished) return;
+      if (!Hls.isSupported()) return fail(T.reasonNoHls);
+
+      hls = new Hls();
+      hls.on(Hls.Events.ERROR, (e, data) => { if (data && data.fatal) fail(describeHlsError(data)); });
+      hls.loadSource(c.stream);
+      hls.attachMedia(video);
+      video.play().catch(() => {});
+    }).catch(() => fail(T.reasonLib));
+  }
+
+  function openCamera(c, marker) {
+    stopStream();
+
+    const node = cameraNode(c);
+
+    infoWin.setContent(node);
+    infoWin.open({ map, anchor: marker });
+
+    // клик на камера = сакам да гледам: првата насока почнува САМА (без втор клик), само ако има безбеден стрим
+    if (typeof node.startFirst === "function") node.startFirst();
+  }
+
+  const camMarkers = {};   // id на камера -> { m: маркер, el: елемент }; секоја камера има еден маркер
+
+  function camPin(c, group) {
+    const el = document.createElement("div");
+    el.className = "cam-pin";
+    el.textContent = "📷";
+
+    const m = new AdvancedMarkerElement({
+      map,
+      position: { lat: c.lat, lng: c.lon },
+      content: el,
+      title: c.name
+    });
+
+    m.addListener("click", () => openCamera(c, m));
+    camMarkers[c.id] = { m, el };
+
+    return group.add(m);
+  }
+
+  // Камери на избраната рута: маркери + листа по редослед по рутата (ништо ако нема)
+  function renderRouteCameras(opt) {
+    const box = $("routeCameras");
+    const list = opt.cameras || [];
+
+    stopStream();
+    Object.values(camMarkers).forEach(e => e.el.classList.remove("on-route"));
+
+    if (!list.length) {
+      stopCameraRefresh();
+      box.innerHTML = "";
+      return;
+    }
+
+    // камерите се секогаш на мапата; тука само ги означуваме оние на избраната рута
+    list.forEach(c => {
+      if (!camMarkers[c.id]) camPin(c, allCamLayer);   // ако сè уште не пристигнале од /api/cameras/
+      camMarkers[c.id].el.classList.add("on-route");
+    });
+
+    stopCameraRefresh();
+
+    box.innerHTML =
+      '<div class="cam-box"><b>📷 ' + esc(T.routeCameras) + ' (' + list.length + ')</b>' +
+      '<ul class="rr-list">' +
+      list.map((c, i) =>
+        '<li><button type="button" class="rr-item none" data-i="' + i + '">' +
+          '<span class="rr-title">' + esc(c.name) + '</span>' +
+          '<span class="rr-meta">' + esc(fmtAdvice(T.reportMeta, { km: (c.along / 1000).toFixed(1), d: c.dist })) + '</span>' +
+        '</button>' +
+        (c.stream && SAFE_HTTPS.test(c.stream) ? '<div class="cam-player" data-i="' + i + '"></div>' : "") +
+        '</li>'
+      ).join("") +
+      '</ul></div>';
+
+    box.querySelectorAll(".cam-player").forEach(h => attachPlayer(h, list[Number(h.dataset.i)]));
+
+    box.querySelectorAll(".rr-item").forEach(b => {
+      b.onclick = () => {
+        const i = Number(b.dataset.i);
+
+        map.panTo({ lat: list[i].lat, lng: list[i].lon });
+        map.setZoom(15);
+        openCamera(list[i], camMarkers[list[i].id].m);
+      };
+    });
+
+    // Слика во живо веднаш во листата (за камери што имаат слика), со автоматско освежување
+    const thumbs = [];
+
+    box.querySelectorAll(".rr-item").forEach((btn, i) => {
+      if (!list[i].image) return;
+
+      const img = document.createElement("img");
+
+      img.className = "cam-thumb";
+      img.alt = list[i].name;
+      img.addEventListener("error", () => { img.style.display = "none"; });   // недостапна слика = ништо расипано
+
+      const live = document.createElement("span");
+
+      live.className = "rr-meta";
+      live.textContent = "🔴 " + T.camLive;
+
+      btn.appendChild(img);
+      btn.appendChild(live);
+      thumbs.push({ img, base: list[i].image });
+    });
+
+    if (thumbs.length) {
+      const refresh = () => thumbs.forEach(t => {
+        t.img.style.display = "";
+        t.img.src = t.base + (t.base.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
+      });
+
+      let n = 0;
+
+      refresh();
+
+      camTimer = setInterval(() => {
+        if (++n > CAM_REFRESH_MAX) return stopCameraRefresh();
+        if (!document.hidden) refresh();   // не се освежува кога табот не се гледа
+      }, CAM_REFRESH_MS);
+    }
+  }
+
+  // Камерите се секогаш на мапата (без копче): се вчитуваат еднаш при отворање на страницата.
+  // Се додаток: ако не пристигнат, останатото работи без порака за грешка.
+  async function loadAllCameras() {
+    try {
+      const r = await fetch("/api/cameras/");
+
+      if (!r.ok) return;
+
+      const data = await r.json();
+
+      if (!Array.isArray(data)) return;
+
+      data.forEach(c => {
+        if (typeof c.lat === "number" && typeof c.lon === "number" && !camMarkers[c.id]) camPin(c, allCamLayer);   // можеби веќе е нацртана од рутата
+      });
+    } catch (e) {
+      /* без порака */
+    }
+  }
+
+  // ---------- Временска прогноза по рутата (Open-Meteo преку /api/weather/) ----------
+  const SKY_ICON = { clear: "☀️", partly: "⛅", cloudy: "☁️", fog: "🌫️", drizzle: "🌦️", rain: "🌧️", snow: "❄️", storm: "⛈️" };
+
+  // Колку точки по рутата: околу една на 25 км (најмалку 3, најмногу 7)
+  function weatherPointCount(distM) {
+    return Math.max(3, Math.min(7, Math.round(distM / 25000) + 1));
+  }
+
+  // Точки рамномерно по поминатата должина (почеток ... крај)
+  function weatherPoints(opt) {
+    const path = opt.path;
+    const cum = [0];
+
+    for (let i = 1; i < path.length; i++) {
+      cum.push(cum[i - 1] + distanceM(path[i - 1].lat(), path[i - 1].lng(), path[i].lat(), path[i].lng()));
+    }
+
+    const total = cum[cum.length - 1] || 1;
+    const n = weatherPointCount(opt.distance);
+
+    return Array.from({ length: n }, (_, k) => {
+      const f = k / (n - 1);
+      let i = cum.findIndex(c => c >= f * total);
+
+      if (i < 0) i = path.length - 1;
+
+      return { f, lat: path[i].lat(), lon: path[i].lng() };
+    });
+  }
+
+  async function fetchWeather(lat, lon) {
+    const r = await fetch("/api/weather/?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4));
+
+    if (!r.ok) throw new Error("weather " + r.status);
+
+    const data = await r.json();
+
+    // неочекуван одговор = како да нема прогноза (никогаш не го урива советот)
+    if (!data || !Array.isArray(data.hours) || !data.hours.length || typeof data.minute !== "number") {
+      throw new Error("weather shape");
+    }
+
+    return data;
+  }
+
+  // Часот од прогнозата за моментот кога ќе стигнеш до точката: заминување + дел од патувањето
+  function weatherAt(w, depMin, durSec) {
+    const hours = w.data.hours;
+    const etaMin = depMin + (w.f * durSec) / 60;
+    const idx = Math.min(hours.length - 1, Math.floor((w.data.minute + etaMin) / 60));
+
+    return { h: hours[idx], etaMin };
+  }
+
+  // Најлошите услови по рутата ако се тргне за depMin минути
+  function worstWeather(points, depMin, durSec) {
+    return points.reduce((worst, w) => {
+      const h = weatherAt(w, depMin, durSec).h;
+
+      return !worst || h.severity > worst.severity ? h : worst;
+    }, null);
+  }
+
+  async function loadRouteWeather(opt, myRun) {
+    hideWeather();
+    weatherLayer.clear();
+    adviceData.weather = null;
+
+    try {
+      if (!opt.weather) {
+        const pts = weatherPoints(opt);
+        const pending = {};   // точки во иста мрежа од ~1 км = едно барање
+
+        opt.weather = await Promise.all(pts.map(async p => {
+          const key = p.lat.toFixed(2) + "," + p.lon.toFixed(2);
+
+          pending[key] = pending[key] || fetchWeather(p.lat, p.lon);
+
+          return { f: p.f, lat: p.lat, lon: p.lon, data: await pending[key] };
+        }));
+      }
+    } catch (e) {
+      return;   // без прогноза рутата и советот работат како и пред
+    }
+
+    if (myRun !== runId || selectedRoute !== opt.index) return;   // во меѓувреме е ново пребарување или друга рута
+
+    try {
+      adviceData.weather = { points: opt.weather, dur: opt.duration };
+      renderWeather(opt);
+    } catch (e) {
+      adviceData.weather = null;
+      weatherLayer.clear();
+      hideWeather();
+      return;
+    }
+
+    renderAdvice();
+  }
+
+  // ----- Лента на времето по рутата + жива позадина + реченица -----
+  const WX_ICON = { storm: "⛈️", ice: "🧊", snow: "❄️", fog: "🌫️", rain: "🌧️", wind: "💨" };
+
+  // Прогнозата за секоја точка во моментот кога ќе стигнеш таму (заминување за depMin минути)
+  function weatherSamples(opt, depMin) {
+    return opt.weather.map(w => {
+      const { h, etaMin } = weatherAt(w, depMin, opt.duration);
+
+      return { f: w.f, lat: w.lat, lon: w.lon, km: Math.round(w.f * opt.distance / 1000), etaMin, h };
+    });
+  }
+
+  function clockAt(etaMin) {
+    return new Date(Date.now() + etaMin * 60000).toLocaleTimeString("mk-MK", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  // Спојува соседни точки со ист услов во делови; најлошиот дел (по тежина) е насловот
+  function weatherSummary(samples) {
+    const segs = [];
+
+    samples.forEach((s, i) => {
+      if (!s.h.kind) return;
+
+      const last = segs[segs.length - 1];
+
+      if (last && last.kind === s.h.kind && last.to === i - 1) last.to = i;
+      else segs.push({ kind: s.h.kind, severity: s.h.severity, from: i, to: i });
+    });
+
+    const worst = segs.reduce((a, b) => (!a || b.severity > a.severity ? b : a), null);
+    const temps = samples.map(s => s.h.temp).filter(t => t !== null);
+
+    return {
+      segs,
+      worst,
+      tmin: temps.length ? Math.round(Math.min(...temps)) : null,
+      tmax: temps.length ? Math.round(Math.max(...temps)) : null,
+      // по најлошиот дел сите точки се без опасност = „потоа се смирува“
+      clearsAfter: !!worst && worst.to < samples.length - 1 && samples.slice(worst.to + 1).every(s => s.h.severity === 0)
+    };
+  }
+
+  // Една реченица за целата рута, составена по правила
+  function weatherHeadline(samples, sum) {
+    if (!sum.worst) {
+      const temp = sum.tmin === null ? "" :
+        " " + (sum.tmin === sum.tmax
+          ? fmtAdvice(T.wxHeadTempOne, { t: sum.tmin })
+          : fmtAdvice(T.wxHeadTemp, { tmin: sum.tmin, tmax: sum.tmax }));
+
+      return T.wxHeadSafe + temp;
+    }
+
+    const w = sum.worst;
+    const a = samples[w.from];
+    const b = samples[w.to];
+    const what = T.wxKind[w.kind];
+
+    let text = w.from === w.to
+      ? fmtAdvice(T.wxHeadOne, { what, km: a.km, time: clockAt(a.etaMin) })
+      : fmtAdvice(T.wxHeadRange, { what, from: a.km, to: b.km, time: clockAt(a.etaMin) });
+
+    if (sum.clearsAfter) text += " " + T.wxHeadThen;
+
+    return text;
+  }
+
+  // Каква „сцена“ да се нацрта: најлошиот услов, а ако нема опасност: небото на почетокот; ден или ноќ
+  function weatherScene(samples) {
+    const first = samples[0].h;
+    const worst = samples.reduce((a, s) => (s.h.severity > a.severity ? s.h : a), first);
+    const key = worst.severity > 0
+      ? worst.kind
+      : first.sky === "clear" ? "clear" : first.sky === "partly" ? "partly" : "cloudy";
+
+    return { key, night: first.is_day === false };
+  }
+
+  // Честички за позадината (само CSS анимации на transform/opacity; се исклучуваат при „намали анимации“)
+  function buildFx(scene) {
+    const fx = document.createElement("div");
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    fx.className = "wx-fx";
+    fx.setAttribute("aria-hidden", "true");
+
+    const add = (cls, n, style) => {
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement("i");
+
+        el.className = cls;
+        if (style) style(el);
+        fx.appendChild(el);
+      }
+    };
+
+    const fall = el => {
+      el.style.left = rnd(0, 100) + "%";
+      el.style.animationDuration = rnd(0.6, 1.1) + "s";
+      el.style.animationDelay = "-" + rnd(0, 1.2) + "s";
+    };
+
+    const k = scene.key;
+
+    if (k === "rain" || k === "storm") add("drop", k === "storm" ? 30 : 24, fall);
+    if (k === "storm") add("flash", 1);
+    if (k === "ice") add("drop ice", 22, fall);
+    if (k === "snow") {
+      add("flake", 20, el => {
+        el.style.left = rnd(0, 100) + "%";
+        el.style.animationDuration = rnd(4, 8) + "s";
+        el.style.animationDelay = "-" + rnd(0, 6) + "s";
+      });
+    }
+    if (k === "fog") {
+      add("fogbank", 3, el => {
+        el.style.top = rnd(5, 75) + "%";
+        el.style.animationDuration = rnd(6, 11) + "s";
+      });
+    }
+    if (k === "wind") {
+      add("streak", 7, el => {
+        el.style.top = rnd(5, 95) + "%";
+        el.style.animationDuration = rnd(1.4, 2.8) + "s";
+        el.style.animationDelay = "-" + rnd(0, 2) + "s";
+      });
+    }
+    if (k === "clear" || k === "partly") {
+      if (scene.night) {
+        add("star", 16, el => {
+          el.style.left = rnd(0, 100) + "%";
+          el.style.top = rnd(0, 70) + "%";
+          el.style.animationDuration = rnd(2, 5) + "s";
+          el.style.animationDelay = "-" + rnd(0, 4) + "s";
+        });
+      } else {
+        add("sun", 1);
+      }
+    }
+    if (k === "partly" || k === "cloudy") {
+      add("cloud", k === "cloudy" ? 4 : 2, el => {
+        el.style.top = rnd(6, 60) + "%";
+        el.style.animationDuration = rnd(26, 46) + "s";
+        el.style.animationDelay = "-" + rnd(0, 30) + "s";
+      });
+    }
+
+    return fx;
+  }
+
+  function wxPinHtml(s) {
+    const h = s.h;
+
+    return "<b>" + esc(T.wxKind[h.kind] || "") + "</b><br>" +
+      s.km + " " + esc(T.unitKm) + " · " + esc(clockAt(s.etaMin)) + "<br>" +
+      (h.temp === null ? "–" : Math.round(h.temp) + "°C") +
+      (h.pop ? " · " + esc(fmtAdvice(T.wxPrecip, { p: h.pop + "%" })) : "");
+  }
+
+  // Пин на мапата на местата со опасно време (клик = детали)
+  function wxPin(s) {
+    const el = document.createElement("div");
+
+    el.className = "wx-pin";
+    el.textContent = WX_ICON[s.h.kind] || "⚠️";
+
+    const m = new AdvancedMarkerElement({
+      map,
+      position: { lat: s.lat, lng: s.lon },
+      content: el,
+      title: T.wxKind[s.h.kind] || ""
+    });
+
+    m.addListener("click", () => {
+      infoWin.setContent(wxPinHtml(s));
+      infoWin.open({ map, anchor: m });
+    });
+
+    return weatherLayer.add(m);
+  }
+
+  // ----- Прозорец (pop up) со времето -----
+  function openWeatherDialog() {
+    const dlg = $("weatherDialog");
+
+    if (!dlg || dlg.open) return;
+
+    if (typeof dlg.showModal === "function") dlg.showModal();   // модален: фокусот останува внатре, Esc го затвора
+    else dlg.setAttribute("open", "");
+
+    document.documentElement.classList.add("wx-lock");          // позадината не се скролира
+
+    const close = dlg.querySelector(".wx-close");
+
+    if (close) close.focus();
+  }
+
+  function closeWeatherDialog() {
+    const dlg = $("weatherDialog");
+
+    if (!dlg || !dlg.open) return;
+
+    if (typeof dlg.close === "function") dlg.close();
+    else dlg.removeAttribute("open");
+  }
+
+  function hideWeather() {
+    closeWeatherDialog();
+    $("weatherBox").style.display = "none";
+    $("weatherBtn").style.display = "none";
+  }
+
+  // Копче во панелот: бојата на сцената, икона, температура и реченицата
+  function renderWeatherButton(sceneClass, first, headline) {
+    const btn = $("weatherBtn");
+
+    btn.className = "wx-open " + sceneClass;
+    btn.setAttribute("aria-label", T.wxOpen + ": " + headline);
+    btn.innerHTML =
+      '<span class="wx-bigico" aria-hidden="true">' + (SKY_ICON[first.sky] || "") + '</span>' +
+      '<span class="wx-open-txt"><b>' + esc(T.wxTitle) + " · " + (first.temp === null ? "–" : Math.round(first.temp) + "°C") + '</b>' +
+        '<small>' + esc(headline) + '</small></span>' +
+      '<span class="wx-chev" aria-hidden="true">›</span>';
+    btn.style.display = "flex";
+  }
+
+  function renderWeather(opt) {
+    const box = $("weatherBox");
+    const samples = weatherSamples(opt, 0);
+    const sum = weatherSummary(samples);
+    const scene = weatherScene(samples);
+    const first = samples[0].h;
+    const n = samples.length;
+
+    weatherLayer.clear();
+
+    // пинови само за точките со опасност
+    const pins = {};
+
+    samples.forEach((s, i) => {
+      if (s.h.severity > 0) pins[i] = wxPin(s);
+    });
+
+    // колони: км, време на пристигнување, икона, температура
+    const label = (s, i) => (i === 0 ? T.wxStart : i === n - 1 ? T.wxEnd : s.km + " " + T.unitKm);
+
+    const cols = samples.map((s, i) => {
+      const h = s.h;
+      const temp = h.temp === null ? "–" : Math.round(h.temp) + "°";
+      const aria = [label(s, i), clockAt(s.etaMin), T.sky[h.sky] || "", h.temp === null ? "" : Math.round(h.temp) + "°C",
+        h.pop ? fmtAdvice(T.wxPrecip, { p: h.pop + "%" }) : ""].filter(Boolean).join(", ");
+
+      return '<div class="wx-col' + (h.severity >= 2 ? " warn" : "") + '" role="listitem" aria-label="' + esc(aria) + '">' +
+        '<div class="wx-km">' + esc(label(s, i)) + '</div>' +
+        '<div class="wx-time">' + esc(clockAt(s.etaMin)) + '</div>' +
+        '<div class="wx-ico" aria-hidden="true">' + (SKY_ICON[h.sky] || "") + '</div>' +
+        '<div class="wx-temp">' + temp + '</div>' +
+        '<span class="wx-flag" aria-hidden="true">' + (h.severity >= 2 ? "⚠" : "&nbsp;") + '</span>' +
+      '</div>';
+    }).join("");
+
+    // крива на температурата (SVG линија + точки)
+    const temps = samples.map(s => s.h.temp);
+    const known = temps.filter(t => t !== null);
+    const lo = known.length ? Math.min(...known) : 0;
+    const hi = known.length ? Math.max(...known) : 0;
+    const xs = samples.map((s, i) => ((i + 0.5) / n) * 100);
+    const ys = temps.map(t => (t === null || hi === lo ? 50 : 12 + (1 - (t - lo) / (hi - lo)) * 76));
+    const line = xs.map((x, i) => x.toFixed(2) + "," + ys[i].toFixed(2)).join(" ");
+
+    const curve =
+      '<div class="wx-curve" aria-hidden="true">' +
+        '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="' + line + '"></polyline></svg>' +
+        xs.map((x, i) => '<span class="wx-dot" style="left:' + x.toFixed(2) + '%;top:' + ys[i].toFixed(2) + '%"></span>').join("") +
+      '</div>';
+
+    // ленти за веројатност на врнежи
+    const bars = samples.map(s => {
+      const p = s.h.pop || 0;
+
+      return '<div class="wx-col" aria-hidden="true">' +
+        '<div class="wx-bar"><span style="height:' + (p ? Math.max(6, Math.round(p * 0.34)) : 0) + 'px"></span></div>' +
+        '<div class="wx-pop">' + (s.h.pop === null ? "–" : p + "%") + '</div>' +
+      '</div>';
+    }).join("");
+
+    // чипови со најважните бројки за целата рута
+    const winds = samples.map(s => s.h.wind).filter(v => typeof v === "number");
+    const pops = samples.map(s => s.h.pop).filter(v => typeof v === "number");
+    const chipList = [];
+
+    if (sum.tmin !== null) chipList.push(["🌡", sum.tmin === sum.tmax ? sum.tmin + "°" : sum.tmin + "° – " + sum.tmax + "°"]);
+    if (pops.length && Math.max(...pops) > 0) chipList.push(["💧", fmtAdvice(T.wxChipPop, { p: Math.max(...pops) + "%" })]);
+    if (winds.length) chipList.push(["💨", fmtAdvice(T.wxChipWind, { v: Math.round(Math.max(...winds)) })]);
+    if (samples.some(s => s.h.is_day === false)) chipList.push(["🌙", T.wxChipDark]);
+
+    const chips = chipList.length
+      ? '<div class="wx-chips">' + chipList.map(c => '<span class="wx-chip"><span aria-hidden="true">' + c[0] + '</span> ' + esc(c[1]) + '</span>').join("") + '</div>'
+      : "";
+
+    const sceneClass = "wx-scene wx-" + scene.key + (scene.night ? " wx-night" : " wx-day");
+    const headline = weatherHeadline(samples, sum);
+
+    box.className = "weather-box " + sceneClass;
+    box.textContent = "";
+    box.appendChild(buildFx(scene));
+
+    const content = document.createElement("div");
+
+    content.className = "wx-content";
+    content.innerHTML =
+      '<button type="button" class="wx-close" aria-label="' + esc(T.wxClose) + '">✕</button>' +
+      '<div class="wx-title" id="wxDlgTitle">' + esc(T.wxTitle) + '</div>' +
+      '<div class="wx-head">' +
+        '<div class="wx-now" aria-hidden="true"><span class="wx-bigico">' + (SKY_ICON[first.sky] || "") + '</span>' +
+          '<span class="wx-bigtemp">' + (first.temp === null ? "–" : Math.round(first.temp) + "°C") + '</span></div>' +
+        '<div class="wx-sentence">' + esc(headline) + '</div>' +
+      '</div>' +
+      chips +
+      (sum.worst ? '<button type="button" class="wx-worst">📍 ' +
+        esc(fmtAdvice(T.wxWorstBtn, { what: T.wxKind[sum.worst.kind], km: samples[sum.worst.from].km })) + '</button>' : "") +
+      '<div class="wx-scroll"><div style="min-width:' + (n * 50) + 'px">' +
+        '<div class="wx-row" role="list">' + cols + '</div>' +
+        curve +
+        '<div class="wx-row">' + bars + '</div>' +
+        '<div class="wx-cap">' + esc(T.wxBarsCap) + '</div>' +
+      '</div></div>' +
+      '<div class="wx-src">' + esc(T.wxSource) +
+        ' <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div>';
+    box.appendChild(content);
+
+    const chip = content.querySelector(".wx-worst");
+
+    if (chip) {
+      chip.onclick = () => {
+        const s = samples[sum.worst.from];
+
+        closeWeatherDialog();   // за да се види местото на мапата
+
+        map.panTo({ lat: s.lat, lng: s.lon });
+        map.setZoom(11);
+        infoWin.setContent(wxPinHtml(s));
+        infoWin.open({ map, anchor: pins[sum.worst.from] });
+      };
+    }
+
+    content.querySelector(".wx-close").onclick = closeWeatherDialog;
+    renderWeatherButton(sceneClass, first, headline);
+    box.style.display = "block";
+  }
+
+  async function showEstimate(a, b, route, myRun) {
+    const offsets = [15, 30, 60];
+
+    const res = await Promise.allSettled(
+      offsets.map(m => getRoute(a, b, m, false))
+    );
+
+    if (myRun !== runId) return; // во меѓувреме е пуштено ново пребарување
+
+    const now = new Date();
+    const items = [{ m: 0, t: now, sec: route.duration }];
+
+    res.forEach((r, i) => {
+      if (r.status === "fulfilled" && r.value) {
+        items.push({
+          m: offsets[i],
+          t: new Date(now.getTime() + offsets[i] * 60000),
+          sec: r.value.duration
+        });
+      }
+    });
+
+    if (items.length < 2) {
+      $("estCard").style.display = "none";
+      return;
+    }
+
+    // основа: време без сообраќај; ако Google не го врати, најкусото од прикажаните
+    const base = route.static_duration || Math.min(...items.map(i => i.sec));
+
+    items.forEach(i => {
+      i.f = i.sec / base;
+    });
+
+    const max = Math.max(...items.map(i => i.sec));
+
+    const color = f =>
+      f < 1.05
+        ? "#2e9e5b"
+        : f < 1.15
+          ? "#e0a100"
+          : "#c8402f";
+
+    $("estBars").innerHTML = items.map(i =>
+      '<div style="flex:1;height:' +
+      Math.round(i.sec / max * 88) +
+      'px;background:' + color(i.f) +
+      ';border-radius:5px 5px 0 0;" title="' +
+      fmtTime(i.sec) + '"></div>'
+    ).join("");
+
+    $("estLabels").innerHTML = items.map(i =>
+      '<div class="note" style="flex:1;text-align:center;line-height:1.4;">' +
+      (i.m ? "+" + i.m + " " + esc(T.min) : esc(T.now)) +
+      '<br>' +
+      i.t.toLocaleTimeString("mk-MK", {
+        hour: "2-digit",
+        minute: "2-digit"
+      }) +
+      '<br><b>' + fmtTime(i.sec) + '</b></div>'
+    ).join("");
+
+    const extra = Math.round((items[0].sec - base) / 60);
+
+    $("estText").textContent = extra > 0
+      ? T.ifNow + extra + " " + T.min + " " + T.extraTime
+      : T.noDelay;
+
+    $("estNote").textContent = routeOptions.length > 1 ? T.estimateNote : "";
+    $("estCard").style.display = "block";
+
+    adviceData.items = items;
+    adviceData.base = base;
+    renderAdvice();
+  }
+</script>
+
+{% if GOOGLE_MAPS_BROWSER_KEY %}
+<script async src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_BROWSER_KEY|urlencode }}&amp;loading=async&amp;language={{ LANG }}&amp;region=MK&amp;v=weekly&amp;callback=initMap"></script>
+{% endif %}
+
+{% endblock %}
