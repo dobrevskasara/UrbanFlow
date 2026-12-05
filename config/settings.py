@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -148,6 +147,15 @@ elif DB_ENGINE == "postgresql":
             + ", ".join(missing_db)
         )
 
+    # DB_HOST мора да биде само име на хост (на пр. dpg-xxxx-a), не цел URL.
+    # Пораката намерно не ја печати вредноста, за да не истече лозинка во логот.
+    if "://" in os.getenv("DB_HOST", "") or "@" in os.getenv("DB_HOST", ""):
+        raise ImproperlyConfigured(
+            "DB_HOST содржи цел URL. Постави само Hostname од Render (Info), "
+            "а корисникот, лозинката и името на базата во DB_USER, "
+            "DB_PASSWORD и DB_NAME."
+        )
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -166,12 +174,6 @@ else:
     raise ImproperlyConfigured(
         f"Неподдржан DB_ENGINE: {DB_ENGINE}"
     )
-
-print(
-    "DATABASE CONFIG:",
-    DATABASES["default"]["ENGINE"],
-    DATABASES["default"].get("HOST")
-)
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -245,3 +247,15 @@ MEDIA_ROOT = BASE_DIR / "media"
 REPORT_PHOTO_MAX_BYTES = 5 * 1024 * 1024
 REPORT_PHOTO_MAX_SIDE = 1600
 REPORT_PHOTO_MAX_PIXELS = 50_000_000
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+}
