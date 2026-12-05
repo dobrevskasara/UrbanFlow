@@ -7,21 +7,18 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+
 def _env_bool(name, default=False):
     return os.getenv(name, str(default)).strip().lower() in (
         "1", "true", "yes", "on"
     )
 
 def _env_list(name, default):
-    items = [
-        x.strip()
-        for x in os.getenv(name, "").split(",")
-        if x.strip()
-    ]
-    return items or list(default)
-
-
-BASE_DIR = Path(__file__).resolve().parent.parent
+    value = os.getenv(name)
+    if not value:
+        return default
+    return [item.strip() for item in value.split(",") if item.strip()]
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
@@ -34,9 +31,12 @@ ALLOWED_HOSTS = _env_list(
     ["localhost", "127.0.0.1"]
 )
 
+if "urbanflow-e9u1.onrender.com" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("urbanflow-e9u1.onrender.com")
+
 CSRF_TRUSTED_ORIGINS = _env_list(
     "CSRF_TRUSTED_ORIGINS",
-    []
+    ["https://urbanflow-e9u1.onrender.com"]
 )
 
 HTTPS_ONLY = _env_bool("HTTPS_ONLY", not DEBUG)
