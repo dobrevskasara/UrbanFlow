@@ -1,3 +1,4 @@
+
 import os
 from pathlib import Path
 
@@ -9,16 +10,19 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
 def _env_bool(name, default=False):
     return os.getenv(name, str(default)).strip().lower() in (
         "1", "true", "yes", "on"
     )
+
 
 def _env_list(name, default):
     value = os.getenv(name)
     if not value:
         return default
     return [item.strip() for item in value.split(",") if item.strip()]
+
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
@@ -39,7 +43,8 @@ CSRF_TRUSTED_ORIGINS = _env_list(
     ["https://urbanflow-e9u1.onrender.com"]
 )
 
-HTTPS_ONLY = _env_bool("HTTPS_ONLY", not DEBUG)
+# HTTPS settings: HTTP locally, HTTPS on Render
+HTTPS_ONLY = False if DEBUG else _env_bool("HTTPS_ONLY", True)
 
 SESSION_COOKIE_SECURE = HTTPS_ONLY
 CSRF_COOKIE_SECURE = HTTPS_ONLY
@@ -161,6 +166,12 @@ else:
     raise ImproperlyConfigured(
         f"Неподдржан DB_ENGINE: {DB_ENGINE}"
     )
+
+print(
+    "DATABASE CONFIG:",
+    DATABASES["default"]["ENGINE"],
+    DATABASES["default"].get("HOST")
+)
 
 AUTH_PASSWORD_VALIDATORS = [
     {
